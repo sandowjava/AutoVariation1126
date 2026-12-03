@@ -15,5 +15,7 @@ public enum ParamKind {
     TABLE_KEY,
     NAMED_KEY,
     /** An immutable set of 1-based shape IDs (e.g., a user-selected frozen set). */
-    SHAPE_SET
+    SHAPE_SET,
+    /** An immutable {@link AGAbstractPattern}, bound by value (it has no name or catalog key). */
+    AG_ABSTRACT_PATTERN
 } // end enum ParamKind

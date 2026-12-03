@@ -13,7 +13,8 @@ import java.util.*;
  *
  * v1 param values: Numbers (Integer for INT/TABLE_KEY, Double for DOUBLE),
  * Strings (NAMED_KEY — a canonical name into a named catalog), and
- * immutable {@code Set<Integer>}s (SHAPE_SET — a set of 1-based shape IDs).
+ * immutable {@code Set<Integer>}s (SHAPE_SET — a set of 1-based shape IDs), and
+ * immutable {@link AGAbstractPattern}s (AG_ABSTRACT_PATTERN — bound by value).
  * All bound values are immutable — see {@link #copyForCooking()}.
  */
 public class StratgSpec {
@@ -122,6 +123,26 @@ public class StratgSpec {
         boundParams.put(param, Set.copyOf(Objects.requireNonNull(value, param.getExternalName())));
         return this;
     } // end method bind
+
+    /**
+     * Binds an {@link AGAbstractPattern} param (AG_ABSTRACT_PATTERN kind) by value; the class is
+     * immutable, so the bound-value immutability contract holds. Returns this for chaining.
+     */
+    public StratgSpec bind(StratgParam param, AGAbstractPattern value) {
+        checkDeclared(param);
+        if (param.getKind() != ParamKind.AG_ABSTRACT_PATTERN) {
+            throw new IllegalArgumentException(
+                    param.getExternalName() + " is a " + param.getKind()
+                            + " param on " + stratgType.getExternalId());
+        } // end IF
+        boundParams.put(param, Objects.requireNonNull(value, param.getExternalName()));
+        return this;
+    } // end method bind
+
+    /** Reads a bound AG_ABSTRACT_PATTERN param. */
+    public AGAbstractPattern getAbstractPatternParam(StratgParam param) {
+        return (AGAbstractPattern) requireBound(param);
+    } // end method getAbstractPatternParam
 
     /**
      * Deep-enough copy for cooking: bound param values are immutable

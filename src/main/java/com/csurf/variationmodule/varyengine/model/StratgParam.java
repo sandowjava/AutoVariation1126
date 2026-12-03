@@ -14,7 +14,10 @@ public enum StratgParam {
     AGHUE_PATTERN("agHuePattern", ParamKind.NAMED_KEY),
     FROZEN_SET("frozenSet", ParamKind.TABLE_KEY),
     FROZEN_SHAPES("frozenShapes", ParamKind.SHAPE_SET),
-    VALUE_RANGE("valueRange", ParamKind.DOUBLE);
+    VALUE_RANGE("valueRange", ParamKind.DOUBLE),
+    ABSTRACT_PATTERN("abstractPattern", ParamKind.AG_ABSTRACT_PATTERN),
+    /** AG1's placement: a USER-FACING hueNum, 1-36 (the AGAbstractPattern's own offsets are code-facing). */
+    FIRST_ANCHOR_HUE("firstAnchorHue", ParamKind.INT);
 
     private final String externalName;
     private final ParamKind kind;

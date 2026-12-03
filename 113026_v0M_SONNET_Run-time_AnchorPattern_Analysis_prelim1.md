@@ -8,10 +8,12 @@
 **Revision 4 (Dec 2, 2026):** records decisions **D2** (the Template palette is supplied to every row through a role-keyed, read-only `Inputs`) and **D3** (the freeze reference role is a param of stratg 031), the four-moment vocabulary, the terms "dialog AGHuePattern" and "congruity row", and the FrozenShapesCookTuneUp sketch so far (Section 16).
 **Revision 5 (Dec 2, 2026, evening):** adds Section 17: the complete FrozenShapesCookTuneUp sketch (dialog sequence and the three new analysis classes), my observations on it, the questions still open, and the species' entry for the taxonomy. No new decisions are recorded in Sections 17.1-17.6.
 **Revision 6 (Dec 2, 2026, night):** adds Section 17.7: decision **D4** (the AG1 hueNum param is user-facing 1-36; `FIRST_ANCHOR_HUE` is no longer code-facing) and the new `AGAbstractPattern` class. The numbering question of Section 2.6 is answered for the AG1 hueNum param.
+**Revision 7 (Dec 3, 2026):** adds Section 17.8: decision **D5** (ownership and shape of `CycleKind`: three kinds, the new `INDEPENDENT_FREEZE`, the kind chosen per species by the cook, the enum carrying its own contract data) and the status of the species taxonomy (postponed). Updates the three places that said the owner of `CycleKind` was undecided (10.5, 16.3, 16.6).
 
 **Related documents:**
 - `112926_v0M_SWE-2_VariationGoal_architecture_Design_prelim1.md`
 - `112926_v0M_SWE-2_VariationGoal_feature_architecture_prelim1.md`
+- `120326_v0M_SONNET_VariationGoal_Spec_roles_and_flow.md` (the novice-oriented walk-through of the spec classes, created Dec 3; its Chapter 9 describes the proposed classes, including `CycleKind`)
 
 ---
 
@@ -635,7 +637,7 @@ The code's `base` is the bootstrap result. The Template palette is different. Te
 
 ### 10.5 `CycleKind` versus inputs
 
-`CycleKind` (INDEPENDENT or BOOTSTRAP_THEN_FREEZE, as named in the design docs and not verified in code) describes how rows run, not which reference inputs they receive. These are separate axes. FineTune is INDEPENDENT with a Template palette. A species using both a Template palette and a bootstrap base is BOOTSTRAP_THEN_FREEZE. A palette-based FrozenShapes species is INDEPENDENT yet every row carries a freeze, so "has a freeze" and "has a bootstrap row" are independent properties (10.8).
+[Updated Dec 3: the two-value `CycleKind` described here was superseded by decision D5 in 17.8: three kinds, chosen per species.] `CycleKind` (INDEPENDENT or BOOTSTRAP_THEN_FREEZE, as named in the design docs and not verified in code) describes how rows run, not which reference inputs they receive. These are separate axes. FineTune is INDEPENDENT with a Template palette. A species using both a Template palette and a bootstrap base is BOOTSTRAP_THEN_FREEZE. A palette-based FrozenShapes species is INDEPENDENT yet every row carries a freeze, so "has a freeze" and "has a bootstrap row" are independent properties (10.8).
 
 ### 10.6 Where the Template palette lives: `RMatrixFacts` or `Inputs` [DECIDED Dec 2: `Inputs`, see D2, Section 16]
 
@@ -884,7 +886,7 @@ The user accepted my recommendation. It consists of:
 2. **One engine entry point that takes an `Inputs` object**, replacing the two `ColorChangeEngine.execute` overloads [code].
 3. **A small read-only interface for reference colorings.** `VariationResult` already has `ostDot`, `ag` and `hue` by drawObj id [code], so it fits. A Template-palette adapter would implement it as well.
 4. **`VariationRunState` is constructed from "reference given", not "base given".** Today it has only `noBase(n)` and `withBase(n, base)`, and a frozen read throws under `noBase` [code]. A frozen read in the congruity row becomes legal because the Template palette exists before row 1.
-5. **The driver's validation becomes per cycle kind.** Today row 1 must carry no `FREEZE_SHAPES` and every later row must carry one [code]. For independent freeze cycles like this species, every row, including the congruity row, carries a freeze. **Who owns `CycleKind` is still undecided.**
+5. **The driver's validation becomes per cycle kind.** Today row 1 must carry no `FREEZE_SHAPES` and every later row must carry one [code]. For independent freeze cycles like this species, every row, including the congruity row, carries a freeze. **[Decided Dec 3, D5, Section 17.8:] `CycleKind` is a standalone enum that carries its own contract data; the species' cook chooses the kind; the driver verifies it.**
 6. **`FrozenShapesCategory.buildRow` changes for this species**: row 1 gets a freeze.
 
 Rejected alternatives: **(b)** 031 carries the colors by value (duplicated in 12 specs, no help for future stratgs that read the palette); **(c)** the Template palette passed as `Inputs.base` (overloads `base`, and blocks species that need both a Template palette and a bootstrap base); **(d)** the Template palette in `RMatrixFacts` (couples the facts to a user-selected Template whose relation to the `SmartPic` is not certain).
@@ -914,7 +916,7 @@ For FrozenShapesCookTuneUp every row binds the same (AGAbstractPattern, AG1 hueN
 
 - The remaining parts of the sketch: the recipes of rows 1-12, the frozen set, what the `BroadCategorySpec` stores, whether the user sees or edits the analysis result.
 - The AG of a frozen drawObj (assumed undefined): later discussion.
-- Owner of `CycleKind`, the name and kind of the 031 role param, and the interface name for reference colorings.
+- ~~Owner of `CycleKind`~~ **[Decided Dec 3, D5, Section 17.8]**; still open: the name and kind of the 031 role param, and the interface name for reference colorings.
 - The mechanism for passing a cook-time object (deferred).
 - The "D1 cook" decision: whether and how the cook calls the synthesis helper (see 15.3), deferred until after the sketch.
 - All hue-number details (the hue-number discussion is still separate).
@@ -1018,5 +1020,55 @@ The inner workings of `HuepatternAnalyzer`, `AnchorPatternLevel` and `HuePattern
 - The first int must be 0 (the pattern is always held in 12 o'clock orientation). The other three have only the 0-35 range check; duplicates are allowed; `(0,0,0,0)` is legal.
 - `rotateTo(HueNumGUI firstAnchorHue)` returns an `AnchorHueSet`. All circular arithmetic uses `HueNumGUI.circularAddOrSubtract`.
 - `toString` uses two digits per entry, for example `00-02-04-06`.
-- The `ParamKind` is to be named `AG_ABSTRACT_PATTERN` (bound by value). The `ParamKind` constant, the `StratgParam` entries and the `StratgSpec` bind overload are **not yet written**, nor is the 594 stratg (`SyntheticAGHuePatternAssigner`).
+- The `ParamKind` is named `AG_ABSTRACT_PATTERN` (bound by value) [confirmed].
+
+**Stratg 594 [implemented, Dec 2, 2026, night].** Confirmed: the `StratgParam` names `ABSTRACT_PATTERN` (kind `AG_ABSTRACT_PATTERN`) and `FIRST_ANCHOR_HUE` (an `INT`, user-facing 1-36), and the range check of `firstAnchorHue` inside the executable's `execute`.
+
+- `StratgType.ASSIGN_SYNTHETIC_AG_HUES` (id 594, external id "594", phase HUE; both params required; no `CONTROL_LEVEL`).
+- `StratgSpec.bind(StratgParam, AGAbstractPattern)` and `getAbstractPatternParam`.
+- `SyntheticAGHuePatternAssigner` (package `varyengine.model.stratgs`), registered in `StratgResolver`. It rotates the pattern to `firstAnchorHue` through `HueNumGUI`, then sets each decided-AG shape's hue like 555; undecided AGs are skipped; frozen shapes are written too (031 overrides at materialization). It runs before 555, so a row binds 594 or 555, never both (a convention; not enforced in code).
+- Test: `SyntheticAGHuePatternAssignerTest` (spec params, hue mapping, wraparound, equivalence with 555 for a named set, range check 1..36, wrong spec type).
+- Still not decided or written: the cook that binds the pair, the dialog, and the analysis classes.
+
+### 17.8 Decision D5 (Dec 3, 2026): ownership and shape of `CycleKind`
+
+**Context.** The two-value `CycleKind` of the design documents (`BOOTSTRAP_THEN_FREEZE` for the FrozenShapes family, `INDEPENDENT` for the AGPattern family) cannot express the FrozenShapesCookTuneUp sketch: no bootstrap row, a freeze on all 12 rows. Section 10.5 had already noted that "has a freeze" and "has a bootstrap row" are independent properties. The user asked to settle the owner before the new document was written.
+
+**D5 [decided]:**
+
+1. **Three kinds** [design intent]:
+
+| Kind | Bootstrap row | Freeze (031) on | Later rows get the bootstrap base |
+|---|---|---|---|
+| `BOOTSTRAP_THEN_FREEZE` | yes (row 1) | rows 2-12 | yes |
+| `INDEPENDENT` | no | no row | no |
+| `INDEPENDENT_FREEZE` (new; name accepted by the user) | no | all 12 rows | no |
+
+2. **The choice is made at species level.** Each species' cook declares the kind of its cycle through `VariationCycleSpec`. A family does not determine the kind: FrozenShapesCookQuadraticVariety (`BOOTSTRAP_THEN_FREEZE`) and FrozenShapesCookTuneUp (`INDEPENDENT_FREEZE`) are in the same family.
+3. **Option E: the enum owns its contract data.** `CycleKind` is a standalone enum in `varyengine.model`. Each constant carries its own rules (for example whether row 1 is a bootstrap row, and how the freeze applies: none, all rows, or rows after the bootstrap). The field names are illustrative and not decided. The driver reads that data instead of switching on the constant, which is the same design approach as `StratgType`, whose constants carry phase and param rules.
+4. **Three jobs were separated:** define (the enum itself), choose (the species' cook), interpret and verify (`VariationDriver`).
+5. **Rejected owners:** the family (a family is a mental-model grouping, not an execution contract, and one family needs two kinds); the species catalog entry (duplicates what the cook produces and could disagree with it; the entry is meant to stay minimal); the driver (the cook would depend on a vocabulary owned by its consumer).
+
+**Orientation table** (kinds follow from the species descriptions so far; the species themselves are unevenly defined) [inferred]:
+
+| Species | Kind | Definition status |
+|---|---|---|
+| FrozenShapesCookQuadraticVariety (today's cook, renamed) | `BOOTSTRAP_THEN_FREEZE` | exists as the current cook |
+| FrozenShapesCookTuneUp | `INDEPENDENT_FREEZE` | sketched (Section 17) |
+| FrozenShapesCookFineTuneKeepEV | `INDEPENDENT_FREEZE` | outline only |
+| FineTuneCookKeepEV | `INDEPENDENT` | outline only |
+| AGPattern species (for example AGPatternCookComplemVariety) | `INDEPENDENT` | partly illustrated |
+
+**Consequences and cautions:**
+
+- `CycleKind` still says how rows run, not which reference inputs they receive. A species can combine a Template palette with a bootstrap base (10.5, D2).
+- Declaring `INDEPENDENT_FREEZE` does not by itself make it runnable. Today `VariationDriver` hard-codes the bootstrap-then-freeze checks by sniffing for `FREEZE_SHAPES`, and a frozen read fails when no base exists [code: `VariationDriver.run`; the `ColorChangeEngine` comment "Frozen-flag writes without a base would fail at read time"]. The D2 change (reference-given run state, role-keyed `Inputs`) is also needed.
+- The wording in `112926_v0M_SWE-2_VariationGoal_architecture_Design_prelim1.md` Section 2 ("Family: a contract (`CycleKind`) + a uniform input vocabulary") and its CycleKind table ("Family" column) are superseded by D5. Those documents have not been edited; the user authorized edits only to the feature document and to this document.
+- Implementation order from the agreed sequencing is unchanged: step 1 (`VariationCycleSpec` + `CycleKind` + driver dispatch/verification) now includes the third kind and the contract data.
+
+**Species taxonomy [postponed, Dec 3].** The user decided not to create the species taxonomy document now: the collection of species is very uneven and not sufficiently defined. The species inventory given on Dec 2-3 stays as the working list (FrozenShapesCookTuneUp, FrozenShapesCookQuadraticVariety, FrozenShapesCookFineTuneKeepEV, FineTuneCookKeepEV, HopskotchPalettesCook, AGPatternCookComplemVariety, and the name-only proposals). Section 17.5 remains the only taxonomy entry. The class-relationship and data-flow walk-through was written instead: `120326_v0M_SONNET_VariationGoal_Spec_roles_and_flow.md`.
+
+**New document (Dec 3).** `120326_v0M_SONNET_VariationGoal_Spec_roles_and_flow.md` is for an intermediate Java programmer with little experience of architectural design. It covers the spec classes by role and by flow (four moments), binding and schemas from first principles, the 594 stratg as a worked example, `RunState`, `Proposal` and `VariationResult` (including the "evolving spec" perspective), the proposed classes (including D5), the design patterns used, pitfalls, a status appendix and a glossary. Its status tags ([CODE], [DECIDED], [PROPOSED]) should be kept in step with this document.
+
+**Still open (unchanged by D5):** the name and kind of the 031 role param; the interface name for reference colorings; the field names of the `CycleKind` contract data; the mechanism for passing a cook-time object; the "D1 cook" decision; the AG of frozen drawObjs; hue-number details.
 

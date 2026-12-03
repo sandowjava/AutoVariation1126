@@ -29,6 +29,11 @@ public enum StratgType {
             EnumSet.of(StratgParam.AGHUE_PATTERN, StratgParam.CONTROL_LEVEL),
             EnumSet.noneOf(StratgParam.class)),
 
+    // 594 runs before 555 (descending ids) — a row binds one or the other, never both.
+    ASSIGN_SYNTHETIC_AG_HUES(594, "594", Phase.HUE,
+            EnumSet.of(StratgParam.ABSTRACT_PATTERN, StratgParam.FIRST_ANCHOR_HUE),
+            EnumSet.noneOf(StratgParam.class)),
+
     ASSIGN_OST_DOTS(255, "255", Phase.COLOR,
             EnumSet.of(StratgParam.CONTROL_LEVEL, StratgParam.VALUE_RANGE),
             EnumSet.noneOf(StratgParam.class)),

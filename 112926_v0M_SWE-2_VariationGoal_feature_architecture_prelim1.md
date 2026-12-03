@@ -179,9 +179,9 @@ Using `AGPatternCookComplemVariety` as the example:
 - The pattern bound on a row's 555 spec is **that row's resulting pattern**,
   not necessarily the input. The only safe assumption is per-row treatment.
 
-Example (input `AnchorHueSet = (1,18,15,21)`): row 1 → `(1,18,15,21)`
-verbatim; row 2 → `(1,18,17,19)`; row 3 → `(1,18,21,21)`;
-row 4 → `(1,18,15,15)`; row 5 → `(1,18,15,21)` again.
+Example (input `AnchorHueSet = (1,19,16,22)`): row 1 → `(1,19,16,22)`
+verbatim; row 2 → `(1,19,16,19)`; row 3 → `(1,19,22,22)`;
+row 4 → `(1,19,16,16)`; row 5 → `(1,19,16,22)` again.
 
 **Consequence:** the AGPattern `RecipeRow` carries a **per-row pattern
 treatment** plus the usual 9xx placement choice/levels and dot params —
