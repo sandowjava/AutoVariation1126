@@ -33,10 +33,10 @@ public final class ColorChangeEngine {
      * writes without a base would fail at read time; the bootstrap
      * artGoalSpec writes no flags.
      */
-    public VariationResult execute(ArtisticGoalSpec someArtGoalSpec, Facts facts) {
+    public VariationResult execute(ArtisticGoalSpec someArtGoalSpec, RMatrixFacts RMatrixFacts) {
         Objects.requireNonNull(someArtGoalSpec, "someArtGoalSpec");
-        Objects.requireNonNull(facts, "facts");
-        return run(someArtGoalSpec, facts, VariationRunState.noBase(facts.numShapes()), Inputs.noBase());
+        Objects.requireNonNull(RMatrixFacts, "facts");
+        return run(someArtGoalSpec, RMatrixFacts, VariationRunState.noBase(RMatrixFacts.numShapes()), Inputs.noBase());
     } // end method execute
 
     /**
@@ -44,15 +44,15 @@ public final class ColorChangeEngine {
      * bootstrap result) is injected; freeze-flagged shapes' effective
      * values resolve to it.
      */
-    public VariationResult execute(ArtisticGoalSpec someArtGoalSpec, Facts facts, VariationResult base) {
+    public VariationResult execute(ArtisticGoalSpec someArtGoalSpec, RMatrixFacts RMatrixFacts, VariationResult base) {
         Objects.requireNonNull(someArtGoalSpec, "someArtGoalSpec");
-        Objects.requireNonNull(facts, "facts");
+        Objects.requireNonNull(RMatrixFacts, "facts");
         Objects.requireNonNull(base, "base");
-        return run(someArtGoalSpec, facts,
-                VariationRunState.withBase(facts.numShapes(), base), Inputs.withBase(base));
+        return run(someArtGoalSpec, RMatrixFacts,
+                VariationRunState.withBase(RMatrixFacts.numShapes(), base), Inputs.withBase(base));
     } // end method execute
 
-    private VariationResult run(ArtisticGoalSpec someArtGoalSpec, Facts facts,
+    private VariationResult run(ArtisticGoalSpec someArtGoalSpec, RMatrixFacts RMatrixFacts,
                                 VariationRunState state, Inputs inputs) {
         List<StratgSpec> flat = new ArrayList<>(someArtGoalSpec.flattenStratgSpecs());
         flat.sort(Comparator.comparingInt((StratgSpec s) -> s.getStratgType().getId()).reversed());
@@ -65,8 +65,8 @@ public final class ColorChangeEngine {
             } // end IF
         } // end FOR
 
-        NestedRunner runner = DefaultNestedRunner.boundTo(facts, state, inputs);
-        StratgContext ctx = BasicStratgContext.of(facts, state, inputs, runner);
+        NestedRunner runner = DefaultNestedRunner.boundTo(RMatrixFacts, state, inputs);
+        StratgContext ctx = BasicStratgContext.of(RMatrixFacts, state, inputs, runner);
         for (StratgSpec stratgSpec : flat) {
             StratgResolver.resolve(stratgSpec.getStratgType()).execute(ctx, stratgSpec);
         } // end FOR

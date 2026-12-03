@@ -12,30 +12,30 @@ import java.util.Objects;
  */
 public final class BasicStratgContext implements StratgContext {
 
-    private final Facts facts;
+    private final RMatrixFacts RMatrixFacts;
     private final RunState runState;
     private final Inputs prevForFrozen;
     private final NestedRunner nestedStratgToRun;   // may be null — non-nesting Stratgs never call it
 
-    private BasicStratgContext(Facts facts, RunState runState, Inputs inputs, NestedRunner nestedRunner) {
-        this.facts = Objects.requireNonNull(facts, "facts");
+    private BasicStratgContext(RMatrixFacts RMatrixFacts, RunState runState, Inputs inputs, NestedRunner nestedRunner) {
+        this.RMatrixFacts = Objects.requireNonNull(RMatrixFacts, "facts");
         this.runState = Objects.requireNonNull(runState, "runState");
         this.prevForFrozen = Objects.requireNonNull(inputs, "prevForFrozen");
         this.nestedStratgToRun = nestedRunner;
     } // end private constructor
 
-    public static BasicStratgContext of(Facts facts, RunState runState, Inputs inputs, NestedRunner nestedRunner) {
-        return new BasicStratgContext(facts, runState, inputs, nestedRunner);
+    public static BasicStratgContext of(RMatrixFacts RMatrixFacts, RunState runState, Inputs inputs, NestedRunner nestedRunner) {
+        return new BasicStratgContext(RMatrixFacts, runState, inputs, nestedRunner);
     } // end method of
 
     /** Context for a Stratg that cannot nest (5a executables, tests). */
-    public static BasicStratgContext withoutRunner(Facts facts, RunState runState, Inputs inputs) {
-        return new BasicStratgContext(facts, runState, inputs, null);
+    public static BasicStratgContext withoutRunner(RMatrixFacts RMatrixFacts, RunState runState, Inputs inputs) {
+        return new BasicStratgContext(RMatrixFacts, runState, inputs, null);
     } // end method withoutRunner
 
     @Override
-    public Facts facts() {
-        return facts;
+    public RMatrixFacts facts() {
+        return RMatrixFacts;
     } // end method facts
 
     @Override

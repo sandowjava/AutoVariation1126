@@ -236,6 +236,7 @@ public final class FrozenShapesCategory {
             this.hueControl = hueControl;
             this.freeze = freeze;
         } // end constructor
+
     } // end class RecipeRow
 
 
@@ -257,6 +258,7 @@ public final class FrozenShapesCategory {
             new RecipeRow(10, ALT, 2, 4, 2, true),
             new RecipeRow(11, ALT, 3, 1, 2, true),
             new RecipeRow(12, ALT, 4, 2, 2, true),
-    };
+    }; // end array
+
 
 } // end class FrozenShapesCategory

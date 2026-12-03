@@ -40,7 +40,7 @@ public final class AssignOstDotsStratg implements Stratg {
     public void execute(StratgContext ctx, StratgSpec params) {
         StratgSupport.requireType(params, type());
         double range = params.getDoubleParam(StratgParam.VALUE_RANGE);
-        Facts facts = ctx.facts();
+        RMatrixFacts RMatrixFacts = ctx.facts();
         RunState state = ctx.runState();
 
         for (int shape : state.shapeIds()) {
@@ -49,12 +49,12 @@ public final class AssignOstDotsStratg implements Stratg {
                 continue;   // UNDECIDED hue → skip, stays UNDECIDED (rule 2)
             } // end IF
 
-            double target = facts.valueTarget(shape);
+            double target = RMatrixFacts.valueTarget(shape);
             List<ColorPtOstDot> candidates = MonotriBook.getInstance()
                     .getOstDotsByValueRange(hue.get(), target, range);
             if (candidates.isEmpty()) {
                 throw new IllegalStateException(
-                        "255: empty candidate set for shape " + shape + " (" + facts.shapeName(shape)
+                        "255: empty candidate set for shape " + shape + " (" + RMatrixFacts.shapeName(shape)
                                 + "), hue " + hue.get().getUserFacingHueNum()
                                 + ", target " + target + " ± " + range);
             } // end IF

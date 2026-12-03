@@ -30,26 +30,26 @@ import java.util.Objects;
  */
 public final class DefaultNestedRunner implements NestedRunner {
 
-    private final Facts facts;
+    private final RMatrixFacts RMatrixFacts;
     private final RunState boundState;
     private final Inputs inputs;
     private final boolean forceScratch;
 
-    private DefaultNestedRunner(Facts facts, RunState boundState, Inputs inputs, boolean forceScratch) {
-        this.facts = Objects.requireNonNull(facts, "facts");
+    private DefaultNestedRunner(RMatrixFacts RMatrixFacts, RunState boundState, Inputs inputs, boolean forceScratch) {
+        this.RMatrixFacts = Objects.requireNonNull(RMatrixFacts, "facts");
         this.boundState = Objects.requireNonNull(boundState, "boundState");
         this.inputs = Objects.requireNonNull(inputs, "inputs");
         this.forceScratch = forceScratch;
     } // end private constructor
 
     /** Normal binding — used by the engine for live, and internally for scratches. */
-    public static DefaultNestedRunner boundTo(Facts facts, RunState state, Inputs inputs) {
-        return new DefaultNestedRunner(facts, state, inputs, false);
+    public static DefaultNestedRunner boundTo(RMatrixFacts RMatrixFacts, RunState state, Inputs inputs) {
+        return new DefaultNestedRunner(RMatrixFacts, state, inputs, false);
     } // end method boundTo
 
     /** Differential-test binding — forces the scratch path even for PureCore Stratgs. */
-    public static DefaultNestedRunner boundForcingScratch(Facts facts, RunState state, Inputs inputs) {
-        return new DefaultNestedRunner(facts, state, inputs, true);
+    public static DefaultNestedRunner boundForcingScratch(RMatrixFacts RMatrixFacts, RunState state, Inputs inputs) {
+        return new DefaultNestedRunner(RMatrixFacts, state, inputs, true);
     } // end method boundForcingScratch
 
     @Override
@@ -66,14 +66,14 @@ public final class DefaultNestedRunner implements NestedRunner {
 
         // fast path — the core sees only facts + params (D5); seed is inert
         if (!forceScratch && stratg instanceof PureCore) {
-            return ((PureCore) stratg).compute(facts, inner);
+            return ((PureCore) stratg).compute(RMatrixFacts, inner);
         } // end IF
 
         // scratch path — seeded throwaway state + strict write harvest
         RunState scratch = boundState.newScratch(seed);
         RecordingRunState recorder = RecordingRunState.trackingStrict(scratch);
-        StratgContext innerCtx = BasicStratgContext.of(facts, recorder, inputs,
-                DefaultNestedRunner.boundTo(facts, scratch, inputs));
+        StratgContext innerCtx = BasicStratgContext.of(RMatrixFacts, recorder, inputs,
+                DefaultNestedRunner.boundTo(RMatrixFacts, scratch, inputs));
         stratg.execute(innerCtx, inner);
         return recorder.toProposal();
     } // end method run

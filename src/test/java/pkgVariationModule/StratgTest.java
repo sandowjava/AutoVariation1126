@@ -44,13 +44,13 @@ class StratgTest {
     // ---------- small hand-built Facts ----------
 
     /** Minimal Facts: per-shape defaultAG, four pref weights, valueTarget. */
-    private static final class StubFacts implements Facts {
+    private static final class StubRMatrixFacts implements RMatrixFacts {
         private final int[] defaultAG;
         private final double[][] prefs;   // [shape-1][ag-1]
         private final double[] targets;
         private final Set<Integer> ids = new LinkedHashSet<>();
 
-        StubFacts(int[] defaultAG, double[][] prefs, double[] targets) {
+        StubRMatrixFacts(int[] defaultAG, double[][] prefs, double[] targets) {
             this.defaultAG = defaultAG;
             this.prefs = prefs;
             this.targets = targets;
@@ -89,15 +89,15 @@ class StratgTest {
         return new StratgSpec(type);
     }
 
-    private static StratgContext ctx(Facts facts, VariationRunState state) {
-        return BasicStratgContext.withoutRunner(facts, state, Inputs.noBase());
+    private static StratgContext ctx(RMatrixFacts RMatrixFacts, VariationRunState state) {
+        return BasicStratgContext.withoutRunner(RMatrixFacts, state, Inputs.noBase());
     }
 
     // ---------- 921 — PureCore semantics ----------
 
     @Test
     void assignAGs_level4_readsAuthoredDefault_neverArgmax() {
-        AuthoredFactsTable facts = AuthoredFactsTable.instance();
+        AuthoredRMatrixFactsTable facts = AuthoredRMatrixFactsTable.instance();
         Proposal p = ASSIGN_AGS.compute(facts,
                 spec(StratgType.ASSIGN_AGS).bind(StratgParam.CONTROL_LEVEL, 4));
 
@@ -109,7 +109,7 @@ class StratgTest {
 
     @Test
     void assignAGs_level1_smallestPositiveWeight() {
-        StubFacts facts = new StubFacts(
+        StubRMatrixFacts facts = new StubRMatrixFacts(
                 new int[]{1, 2},
                 new double[][]{{0.9, 0.3, 0.5, 0.4}, {0.75, 0.95, 0.00, 0.00}},
                 new double[]{0.5, 0.5});
@@ -122,7 +122,7 @@ class StratgTest {
 
     @Test
     void assignAGs_level2_midMin_legacyQuirkBoundIsDefaultAG() {
-        StubFacts facts = new StubFacts(
+        StubRMatrixFacts facts = new StubRMatrixFacts(
                 new int[]{2, 1},
                 new double[][]{{0.75, 0.95, 0.00, 0.00}, {0.9, 0.5, 0.7, 0.3}},
                 new double[]{0.5, 0.5});
@@ -137,7 +137,7 @@ class StratgTest {
 
     @Test
     void assignAGs_level3_midMax_largestBelowDefault() {
-        StubFacts facts = new StubFacts(
+        StubRMatrixFacts facts = new StubRMatrixFacts(
                 new int[]{1, 2},
                 new double[][]{{0.9, 0.5, 0.7, 0.3}, {0.75, 0.95, 0.00, 0.00}},
                 new double[]{0.5, 0.5});
@@ -152,7 +152,7 @@ class StratgTest {
 
     @Test
     void assignAGs_executeDelegatesToCore_shellDelegationInvariant() {
-        StubFacts facts = new StubFacts(
+        StubRMatrixFacts facts = new StubRMatrixFacts(
                 new int[]{4, 1},
                 new double[][]{{0.35, 0.40, 0.60, 0.90}, {0.95, 0.75, 0.40, 0.00}},
                 new double[]{0.5, 0.5});
@@ -170,7 +170,7 @@ class StratgTest {
 
     @Test
     void assignAGs_rejectsBadLevelAndWrongSpecType() {
-        StubFacts facts = new StubFacts(new int[]{1}, new double[][]{{1, 1, 1, 1}}, new double[]{0.5});
+        StubRMatrixFacts facts = new StubRMatrixFacts(new int[]{1}, new double[][]{{1, 1, 1, 1}}, new double[]{0.5});
         Assertions.assertThrows(IllegalArgumentException.class, () -> ASSIGN_AGS.compute(facts,
                 spec(StratgType.ASSIGN_AGS).bind(StratgParam.CONTROL_LEVEL, 5)));
         Assertions.assertThrows(IllegalArgumentException.class, () -> ASSIGN_AGS.compute(facts,
@@ -183,7 +183,7 @@ class StratgTest {
 
     @Test
     void assignHues_mapsDecidedAGsThroughHueSet_skipsUndecided() {
-        AuthoredFactsTable facts = AuthoredFactsTable.instance();
+        AuthoredRMatrixFactsTable facts = AuthoredRMatrixFactsTable.instance();
         VariationRunState state = VariationRunState.noBase(4);
         state.setAG(1, 1);
         state.setAG(2, 2);
@@ -204,7 +204,7 @@ class StratgTest {
 
     @Test
     void assignHues_outOfRangeAGFails_notSkipped() {
-        AuthoredFactsTable facts = AuthoredFactsTable.instance();
+        AuthoredRMatrixFactsTable facts = AuthoredRMatrixFactsTable.instance();
         VariationRunState state = VariationRunState.noBase(1);
         state.setAG(1, 9);   // corrupt decided value — a bug, not a skip
         StratgSpec spec = spec(StratgType.ASSIGN_ANCHOR_HUES)
@@ -217,7 +217,7 @@ class StratgTest {
 
     @Test
     void assignDots_picksFirstCandidateByValueRange_skipsUndecidedHue() {
-        AuthoredFactsTable facts = AuthoredFactsTable.instance();
+        AuthoredRMatrixFactsTable facts = AuthoredRMatrixFactsTable.instance();
         VariationRunState state = VariationRunState.noBase(2);
         HueNumGUI hue6 = HueNumGUI.getHueNumGUIInstance(6);
         state.setHue(1, hue6);
@@ -236,7 +236,7 @@ class StratgTest {
 
     @Test
     void assignDots_emptyCandidateSetErrorsLoudly() {
-        StubFacts facts = new StubFacts(new int[]{1}, new double[][]{{1, 1, 1, 1}}, new double[]{-1.0});
+        StubRMatrixFacts facts = new StubRMatrixFacts(new int[]{1}, new double[][]{{1, 1, 1, 1}}, new double[]{-1.0});
         VariationRunState state = VariationRunState.noBase(1);
         state.setHue(1, HueNumGUI.getHueNumGUIInstance(6));
 
@@ -252,7 +252,7 @@ class StratgTest {
 
     @Test
     void freeze_writesOnlyFlags_nothingElse() {
-        AuthoredFactsTable facts = AuthoredFactsTable.instance();
+        AuthoredRMatrixFactsTable facts = AuthoredRMatrixFactsTable.instance();
         VariationRunState state = VariationRunState.noBase(21);
         StratgSpec spec = spec(StratgType.FREEZE_SHAPES).bind(StratgParam.FROZEN_SET, 0);
         FREEZE.execute(ctx(facts, state), spec);
@@ -267,7 +267,7 @@ class StratgTest {
 
     @Test
     void freeze_outOfRangeShapeFailsLoudly() {
-        AuthoredFactsTable facts = AuthoredFactsTable.instance();
+        AuthoredRMatrixFactsTable facts = AuthoredRMatrixFactsTable.instance();
         VariationRunState state = VariationRunState.noBase(3);  // set 0 references shape 8+
         StratgSpec spec = spec(StratgType.FREEZE_SHAPES).bind(StratgParam.FROZEN_SET, 0);
         IllegalArgumentException thrown = Assertions.assertThrows(IllegalArgumentException.class,
@@ -330,7 +330,7 @@ class StratgTest {
 
     @Test
     void freeze_neitherParamBoundFails() {
-        AuthoredFactsTable facts = AuthoredFactsTable.instance();
+        AuthoredRMatrixFactsTable facts = AuthoredRMatrixFactsTable.instance();
         VariationRunState state = VariationRunState.noBase(21);
         Assertions.assertThrows(IllegalStateException.class,
                 () -> FREEZE.execute(ctx(facts, state), spec(StratgType.FREEZE_SHAPES)));
@@ -338,7 +338,7 @@ class StratgTest {
 
     @Test
     void freeze_bothParamsBoundFails() {
-        AuthoredFactsTable facts = AuthoredFactsTable.instance();
+        AuthoredRMatrixFactsTable facts = AuthoredRMatrixFactsTable.instance();
         VariationRunState state = VariationRunState.noBase(21);
         StratgSpec spec = spec(StratgType.FREEZE_SHAPES)
                 .bind(StratgParam.FROZEN_SET, 0)
@@ -349,7 +349,7 @@ class StratgTest {
 
     @Test
     void freeze_userSet_writesFlagsForBoundShapes() {
-        AuthoredFactsTable facts = AuthoredFactsTable.instance();
+        AuthoredRMatrixFactsTable facts = AuthoredRMatrixFactsTable.instance();
         VariationRunState state = VariationRunState.noBase(21);
         StratgSpec spec = spec(StratgType.FREEZE_SHAPES)
                 .bind(StratgParam.FROZEN_SHAPES, Set.of(2, 6, 9));
@@ -359,7 +359,7 @@ class StratgTest {
 
     @Test
     void freeze_userSet_outOfRangeShapeFailsLoudly() {
-        AuthoredFactsTable facts = AuthoredFactsTable.instance();
+        AuthoredRMatrixFactsTable facts = AuthoredRMatrixFactsTable.instance();
         VariationRunState state = VariationRunState.noBase(3);
         StratgSpec spec = spec(StratgType.FREEZE_SHAPES)
                 .bind(StratgParam.FROZEN_SHAPES, Set.of(1, 8));
@@ -370,7 +370,7 @@ class StratgTest {
 
     @Test
     void freeze_userSet_emptySetIsLegal_freezesNothing() {
-        AuthoredFactsTable facts = AuthoredFactsTable.instance();
+        AuthoredRMatrixFactsTable facts = AuthoredRMatrixFactsTable.instance();
         VariationRunState state = VariationRunState.noBase(21);
         StratgSpec spec = spec(StratgType.FREEZE_SHAPES)
                 .bind(StratgParam.FROZEN_SHAPES, Set.of());

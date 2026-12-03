@@ -4,10 +4,10 @@ import java.util.Set;
 
 
 /**
- * The read-only facts a Stratg may consult — the clean counterpart of
- * legacy's "GraphicSmarts-style" per-shape data (authored in
- * {@code SmartPicShapeRoster2.setAnchorGroupPrefs}/{@code setValueTarget}
- * and read through {@code DrawObjSmart2}/{@code ColorFunctionalAttributes2}).
+ * The read-only facts a Stratg may consult — the per-drawObj authored data
+ * ({@code defaultAG}, {@code agPref}, {@code valueTarget}) held in
+ * {@code ShapeColorPrefs} and exposed to the engine through an adapter such
+ * as {@code SmartPicRMatrixFacts}.
  *
  * <p>Facts are never modified by Stratgs (stateless/deterministic
  * contract, parent §4.3). {@code PureCore.compute(facts, params)}
@@ -15,25 +15,24 @@ import java.util.Set;
  *
  * <p>All indices are shape IDs 1..N and AG IDs 1–4. Hue numbers are
  * user-facing 1–36 (the legacy convention — see the 1–36-indexed
- * lum table and {@code getMonoTrianglePerStdOstHueNum}).
+ * lum table).
  */
-public interface Facts {
+public interface RMatrixFacts {
 
     int numShapes();
 
     Set<Integer> shapeIds();
 
     /**
-     * The authored default AG for a shape — legacy {@code prefsAmongAGs[0]},
-     * written by {@code setAnchorGroupPrefs}. <b>Authored, never derived:</b>
+     * The authored default AG for a shape, from
+     * {@code ShapeColorPrefs.defaultAG()}. <b>Authored, never derived:</b>
      * stratg 921 level 4 reads this directly (OQ9); no argmax.
      */
     int defaultAG(int shape);
 
     /**
-     * The authored preference weight for {@code ag} (1–4) — legacy
-     * {@code prefsAmongAGs[ag]}, from the four weights in
-     * {@code setAnchorGroupPrefs}. Used by 921's levels 1–3
+     * The authored preference weight for {@code ag} (1–4), from
+     * {@code ShapeColorPrefs.agPref(int)}. Used by 921's levels 1–3
      * (min / mid-min / mid-max derivation).
      */
     double agPref(int shape, int ag);

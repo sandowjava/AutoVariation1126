@@ -21,7 +21,7 @@ import java.util.Set;
  */
 class ExtractorTest {
 
-    private static final Facts FACTS = AuthoredFactsTable.instance();
+    private static final RMatrixFacts R_MATRIX_FACTS = AuthoredRMatrixFactsTable.instance();
     private static final String HUE_SET = "05-03-06-08-legacyTableRowNum13";
 
     @Test
@@ -63,7 +63,7 @@ class ExtractorTest {
     /** The exact controller seam: cook+run, then project results to palettes. */
     private static PalettesThe12Variations extract(int frozenSet) {
         List<VariationResult> results =
-                VariationPaletteExtractor.runCleanCycle(HUE_SET, frozenSet, FACTS);
+                VariationPaletteExtractor.runCleanCycle(HUE_SET, frozenSet, R_MATRIX_FACTS);
         return new VariationPaletteExtractor().extract12VariationPalettes(results);
     }
 

@@ -40,7 +40,7 @@ public final class AssignAGsStratg implements Stratg, PureCore {
     } // end method type
 
     @Override
-    public Proposal compute(Facts facts, StratgSpec params) {
+    public Proposal compute(RMatrixFacts RMatrixFacts, StratgSpec params) {
         StratgSupport.requireType(params, type());
         int level = params.getIntParam(StratgParam.CONTROL_LEVEL);
         if (level < 1 || level > 4) {
@@ -48,8 +48,8 @@ public final class AssignAGsStratg implements Stratg, PureCore {
                     "921 controlLevel " + level + " out of range 1..4");
         } // end IF
         Proposal.Builder proposal = Proposal.builder();
-        for (int shape : facts.shapeIds()) {
-            proposal.ag(shape, agForLevel(facts, shape, level));
+        for (int shape : RMatrixFacts.shapeIds()) {
+            proposal.ag(shape, agForLevel(RMatrixFacts, shape, level));
         } // end FOR
         return proposal.build();
     } // end method compute
@@ -63,16 +63,16 @@ public final class AssignAGsStratg implements Stratg, PureCore {
     // ---------- the extracted legacy core ----------
 
     /** Legacy {@code assignAGsToSmartObjs} level switch. */
-    static int agForLevel(Facts facts, int shape, int level) {
+    static int agForLevel(RMatrixFacts RMatrixFacts, int shape, int level) {
         switch (level) {
             case 4:
-                return facts.defaultAG(shape);
+                return RMatrixFacts.defaultAG(shape);
             case 3:
-                return midMaxPreferredAG(facts, shape);
+                return midMaxPreferredAG(RMatrixFacts, shape);
             case 2:
-                return midMinPreferredAG(facts, shape);
+                return midMinPreferredAG(RMatrixFacts, shape);
             case 1:
-                return minPreferredAG(facts, shape);
+                return minPreferredAG(RMatrixFacts, shape);
             default:
                 throw new IllegalArgumentException("921 controlLevel " + level + " out of range 1..4");
         } // end SWITCH
@@ -83,12 +83,12 @@ public final class AssignAGsStratg implements Stratg, PureCore {
      * a zero weight means "never use this AG". An equal positive value
      * supersedes (later index wins) because the comparison is {@code <=}.
      */
-    static int minPreferredAG(Facts facts, int shape) {
+    static int minPreferredAG(RMatrixFacts RMatrixFacts, int shape) {
         int idx = 1;
-        double best = facts.agPref(shape, 1);
+        double best = RMatrixFacts.agPref(shape, 1);
         double midMin = best;
         for (int ag = 2; ag <= 4; ag++) {
-            double w = facts.agPref(shape, ag);
+            double w = RMatrixFacts.agPref(shape, ag);
             if (w <= best && w > 0.0) {
                 midMin = best;
                 best = w;
@@ -107,12 +107,12 @@ public final class AssignAGsStratg implements Stratg, PureCore {
      * Fallback: index 1. Legacy's {@code else} branch writes a dead
      * variable; it has no effect and is not replicated.
      */
-    static int midMinPreferredAG(Facts facts, int shape) {
+    static int midMinPreferredAG(RMatrixFacts RMatrixFacts, int shape) {
         int idx = 1;
-        double floor = facts.agPref(shape, minPreferredAG(facts, shape));
-        double bound = facts.agPref(shape, facts.defaultAG(shape));
+        double floor = RMatrixFacts.agPref(shape, minPreferredAG(RMatrixFacts, shape));
+        double bound = RMatrixFacts.agPref(shape, RMatrixFacts.defaultAG(shape));
         for (int ag = 1; ag <= 4; ag++) {
-            double w = facts.agPref(shape, ag);
+            double w = RMatrixFacts.agPref(shape, ag);
             if (w < bound && w > floor) {
                 bound = w;
                 idx = ag;
@@ -127,12 +127,12 @@ public final class AssignAGsStratg implements Stratg, PureCore {
      * equal values keep the LATER index (legacy comment: arbitrary,
      * no artistic logic). Fallback: index 1.
      */
-    static int midMaxPreferredAG(Facts facts, int shape) {
+    static int midMaxPreferredAG(RMatrixFacts RMatrixFacts, int shape) {
         int idx = 1;
-        double best = facts.agPref(shape, minPreferredAG(facts, shape));
-        double ceil = facts.agPref(shape, facts.defaultAG(shape));
+        double best = RMatrixFacts.agPref(shape, minPreferredAG(RMatrixFacts, shape));
+        double ceil = RMatrixFacts.agPref(shape, RMatrixFacts.defaultAG(shape));
         for (int ag = 1; ag <= 4; ag++) {
-            double w = facts.agPref(shape, ag);
+            double w = RMatrixFacts.agPref(shape, ag);
             if (w < ceil && w > best) {
                 best = w;
                 idx = ag;

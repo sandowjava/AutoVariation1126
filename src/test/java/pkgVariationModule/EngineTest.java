@@ -18,7 +18,7 @@ import java.util.Set;
  */
 class EngineTest {
 
-    private static final Facts FACTS = AuthoredFactsTable.instance();
+    private static final RMatrixFacts R_MATRIX_FACTS = AuthoredRMatrixFactsTable.instance();
     private static final String AGHUE_PATTERN = "05-03-06-08-legacyTableRowNum13"; // "very nice w yellow-tan"
     private static final int FROZEN_SET = 2; // {5,6,7,19,20,21}
 
@@ -29,12 +29,12 @@ class EngineTest {
 
     @Test
     void bootstrapRun_producesCompleteResult_noFrozenShapes() {
-        VariationResult result = engine.execute(recipe.get(0), FACTS);
+        VariationResult result = engine.execute(recipe.get(0), R_MATRIX_FACTS);
 
-        Assertions.assertEquals(FACTS.numShapes(), result.effectiveColors().size());
-        Assertions.assertEquals(FACTS.numShapes(), result.decidedAG().size());
-        Assertions.assertEquals(FACTS.numShapes(), result.decidedHue().size());
-        Assertions.assertEquals(FACTS.numShapes(), result.decidedOstDot().size());
+        Assertions.assertEquals(R_MATRIX_FACTS.numShapes(), result.effectiveColors().size());
+        Assertions.assertEquals(R_MATRIX_FACTS.numShapes(), result.decidedAG().size());
+        Assertions.assertEquals(R_MATRIX_FACTS.numShapes(), result.decidedHue().size());
+        Assertions.assertEquals(R_MATRIX_FACTS.numShapes(), result.decidedOstDot().size());
         Assertions.assertTrue(result.frozenShapes().isEmpty());
         Assertions.assertSame(recipe.get(0), result.getArtGoalSpec());
 
@@ -62,8 +62,8 @@ class EngineTest {
                         new StratgSpec(StratgType.ASSIGN_AGS)
                                 .bind(StratgParam.CONTROL_LEVEL, 4))));
 
-        VariationResult result = engine.execute(scrambled, FACTS);
-        Assertions.assertEquals(FACTS.numShapes(), result.effectiveColors().size());
+        VariationResult result = engine.execute(scrambled, R_MATRIX_FACTS);
+        Assertions.assertEquals(R_MATRIX_FACTS.numShapes(), result.effectiveColors().size());
     }
 
     @Test
@@ -71,15 +71,15 @@ class EngineTest {
         ArtisticGoalSpec open = new ArtisticGoalSpec(java.util.Collections.singletonList(
                 new PartialGoalSpec(PartialGoalType.PG2).addStratgSpec(
                         new StratgSpec(StratgType.ASSIGN_AGS))));   // controlLevel unbound
-        Assertions.assertThrows(IllegalStateException.class, () -> engine.execute(open, FACTS));
+        Assertions.assertThrows(IllegalStateException.class, () -> engine.execute(open, R_MATRIX_FACTS));
     }
 
     // ---------- processed run: shared base + freeze overlay ----------
 
     @Test
     void processedRun_frozenShapesReadBase_decidedLayerIsProvenance() {
-        VariationResult base = engine.execute(recipe.get(0), FACTS);
-        VariationResult processed = engine.execute(recipe.get(1), FACTS, base);
+        VariationResult base = engine.execute(recipe.get(0), R_MATRIX_FACTS);
+        VariationResult processed = engine.execute(recipe.get(1), R_MATRIX_FACTS, base);
 
         Set<Integer> expectedFrozen = FrozenSets.get(FROZEN_SET);
         Assertions.assertEquals(expectedFrozen, processed.frozenShapes());
@@ -94,7 +94,7 @@ class EngineTest {
         } // end FOR
 
         // every shape materialized — non-frozen use this run's decided dots
-        Assertions.assertEquals(FACTS.numShapes(), processed.effectiveColors().size());
+        Assertions.assertEquals(R_MATRIX_FACTS.numShapes(), processed.effectiveColors().size());
         Assertions.assertSame(processed.decidedOstDot().get(1), processed.ostDot(1).get());
     }
 
@@ -102,7 +102,7 @@ class EngineTest {
 
     @Test
     void driverCycle_runsBootstrapThenElevenProcessed() {
-        List<VariationResult> results = new VariationDriver().run(recipe, FACTS);
+        List<VariationResult> results = new VariationDriver().run(recipe, R_MATRIX_FACTS);
         Assertions.assertEquals(12, results.size());
 
         VariationResult reference = results.get(0);
@@ -121,7 +121,7 @@ class EngineTest {
 
     @Test
     void driverCycle_rowsProduceDistinctPalettes() {
-        List<VariationResult> results = new VariationDriver().run(recipe, FACTS);
+        List<VariationResult> results = new VariationDriver().run(recipe, R_MATRIX_FACTS);
         // rows 2–4 differ only in AG level → their decided AG maps must differ somewhere
         boolean differs = false;
         for (int i = 1; i < 4 && !differs; i++) {
@@ -139,15 +139,15 @@ class EngineTest {
         // first spec carrying a freeze Stratg → no base exists yet
         List<ArtisticGoalSpec> badOrder = recipe.subList(1, 4);
         Assertions.assertThrows(IllegalArgumentException.class,
-                () -> new VariationDriver().run(badOrder, FACTS));
+                () -> new VariationDriver().run(badOrder, R_MATRIX_FACTS));
 
         // a processed spec without freeze → violates the cycle contract
         List<ArtisticGoalSpec> twoBootstraps = Arrays.asList(recipe.get(0), recipe.get(0));
         Assertions.assertThrows(IllegalArgumentException.class,
-                () -> new VariationDriver().run(twoBootstraps, FACTS));
+                () -> new VariationDriver().run(twoBootstraps, R_MATRIX_FACTS));
 
         Assertions.assertThrows(IllegalArgumentException.class,
-                () -> new VariationDriver().run(java.util.Collections.emptyList(), FACTS));
+                () -> new VariationDriver().run(java.util.Collections.emptyList(), R_MATRIX_FACTS));
     }
 
 } // end class EngineTest

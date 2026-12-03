@@ -8,7 +8,7 @@ import java.util.*;
  * from {@code SmartPicShapeRoster2.setColorFuncAttribsForAllShapes}
  * (the {@code setAnchorGroupPrefs} + {@code setValueTarget} literals,
  * lines ~568–694). This is slice-1's golden fixture: the step-8
- * fact-extraction seam must produce a {@link Facts} equal to this.
+ * fact-extraction seam must produce a {@link RMatrixFacts} equal to this.
  *
  * <p>Row fields: {@code (shape, name, valueTarget, defaultAG, pref1..4)} —
  * prefs are the four AG weights in {@code prefsAmongAGs[1..4]}.
@@ -18,7 +18,7 @@ import java.util.*;
  * The default AG is authoritative regardless: 921 level 4 reads the
  * authored value and computes no argmax (OQ9).
  */
-public final class AuthoredFactsTable implements Facts {
+public final class AuthoredRMatrixFactsTable implements RMatrixFacts {
 
     /** One authored row: name, valueTarget, defaultAG, pref weights for AG 1–4. */
     public static final class Row {
@@ -63,13 +63,13 @@ public final class AuthoredFactsTable implements Facts {
             row(21, "upperLash",         0.05, 4, 0.35, 0.40, 0.60, 0.90),
     };
 
-    private static final AuthoredFactsTable INSTANCE = new AuthoredFactsTable();
+    private static final AuthoredRMatrixFactsTable INSTANCE = new AuthoredRMatrixFactsTable();
 
-    public static AuthoredFactsTable instance() {
+    public static AuthoredRMatrixFactsTable instance() {
         return INSTANCE;
     } // end method instance
 
-    private AuthoredFactsTable() {
+    private AuthoredRMatrixFactsTable() {
     } // end private constructor
 
     private static Row row(int shape, String name, double valueTarget, int defaultAG,

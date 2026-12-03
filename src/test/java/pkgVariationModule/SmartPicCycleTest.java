@@ -118,25 +118,25 @@ class SmartPicCycleTest {
 
     private static List<Template> buildVariationTemplates(int frozenSet) {
         TemplateStorage storage = new TemplateStorage(new ApplicationMediator());
-        Facts facts = loadSmartPicFacts(storage);
+        RMatrixFacts RMatrixFacts = loadSmartPicFacts(storage);
         List<VariationResult> results =
-                VariationPaletteExtractor.runCleanCycle(HUE_SET, frozenSet, facts);
+                VariationPaletteExtractor.runCleanCycle(HUE_SET, frozenSet, RMatrixFacts);
         return applyResultsToFreshCopies(storage, results);
     }
 
     private static List<Template> buildVariationTemplates(Set<Integer> frozenShapes) {
         TemplateStorage storage = new TemplateStorage(new ApplicationMediator());
-        Facts facts = loadSmartPicFacts(storage);
+        RMatrixFacts RMatrixFacts = loadSmartPicFacts(storage);
         List<VariationResult> results =
-                VariationPaletteExtractor.runCleanCycle(HUE_SET, frozenShapes, facts);
+                VariationPaletteExtractor.runCleanCycle(HUE_SET, frozenShapes, RMatrixFacts);
         return applyResultsToFreshCopies(storage, results);
     }
 
-    private static Facts loadSmartPicFacts(TemplateStorage storage) {
+    private static RMatrixFacts loadSmartPicFacts(TemplateStorage storage) {
         Template template = storage.loadTemplate(TEMPLATE_NAME);
         SmartPic smartPic = new SmartPicFactory().createSmartPic(
                 template, StorageConfig.getAgPrefsPath().resolve(AGPREFS_NAME));
-        return new SmartPicFacts(smartPic);
+        return new SmartPicRMatrixFacts(smartPic);
     }
 
     private static List<Template> applyResultsToFreshCopies(

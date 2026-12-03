@@ -62,9 +62,9 @@ public final class VariationPaletteExtractor {
      * recipe order — index 0 = the bootstrap result (recipe row 1,
      * display slot 1).
      */
-    public static List<VariationResult> runCleanCycle(String agHuePattern, int frozenSet, Facts facts) {
+    public static List<VariationResult> runCleanCycle(String agHuePattern, int frozenSet, RMatrixFacts RMatrixFacts) {
         List<ArtisticGoalSpec> artGoalSpecList = new FrozenShapesCategory().cook(agHuePattern, frozenSet);
-        return new VariationDriver().run(artGoalSpecList, facts);
+        return new VariationDriver().run(artGoalSpecList, RMatrixFacts);
     } // end method runCleanCycle
 
 
@@ -75,9 +75,9 @@ public final class VariationPaletteExtractor {
      * recipe order — index 0 = the bootstrap result (recipe row 1,
      * display slot 1).
      */
-    public static List<VariationResult> runCleanCycle(String agHuePattern, Set<Integer> frozenShapes, Facts facts) {
+    public static List<VariationResult> runCleanCycle(String agHuePattern, Set<Integer> frozenShapes, RMatrixFacts RMatrixFacts) {
         List<ArtisticGoalSpec> artGoalSpecList = new FrozenShapesCategory().cook(agHuePattern, frozenShapes);
-        return new VariationDriver().run(artGoalSpecList, facts);
+        return new VariationDriver().run(artGoalSpecList, RMatrixFacts);
     } // end method runCleanCycle
 
 

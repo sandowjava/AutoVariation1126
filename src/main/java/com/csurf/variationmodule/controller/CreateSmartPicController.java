@@ -17,9 +17,9 @@ import com.csurf.variationmodule.model.TemplateVariationsResult;
 import com.csurf.variationmodule.varyengine.controller.PalettesThe12Variations;
 import com.csurf.variationmodule.varyengine.controller.VariationPaletteExtractor;
 import com.csurf.variationmodule.varyengine.model.AGHuePatterns;
-import com.csurf.variationmodule.varyengine.model.Facts;
+import com.csurf.variationmodule.varyengine.model.RMatrixFacts;
 import com.csurf.variationmodule.varyengine.model.FrozenSets;
-import com.csurf.variationmodule.varyengine.model.SmartPicFacts;
+import com.csurf.variationmodule.varyengine.model.SmartPicRMatrixFacts;
 import com.csurf.variationmodule.varyengine.model.VariationResult;
 import com.csurf.variationmodule.view.AGHuePatternSaveDialog;
 import com.csurf.variationmodule.view.CreateSmartPicFrame;
@@ -209,12 +209,12 @@ public class CreateSmartPicController implements CreateSmartPicFrame.Actions {
         lastAgHuePattern = agHuePattern;
         lastFrozenSet = frozenShapes != null ? USER_FROZEN : params.frozenSet();
 
-        Facts facts = new SmartPicFacts(smartPic);
+        RMatrixFacts RMatrixFacts = new SmartPicRMatrixFacts(smartPic);
         PalettesThe12Variations palettes;
         try {
             List<VariationResult> results = frozenShapes != null
-                    ? VariationPaletteExtractor.runCleanCycle(agHuePattern, frozenShapes, facts)
-                    : VariationPaletteExtractor.runCleanCycle(agHuePattern, params.frozenSet(), facts);
+                    ? VariationPaletteExtractor.runCleanCycle(agHuePattern, frozenShapes, RMatrixFacts)
+                    : VariationPaletteExtractor.runCleanCycle(agHuePattern, params.frozenSet(), RMatrixFacts);
             palettes = new VariationPaletteExtractor().extract12VariationPalettes(results);
         } catch (RuntimeException e) {
             LOG.warning("Variation run failed: " + e);

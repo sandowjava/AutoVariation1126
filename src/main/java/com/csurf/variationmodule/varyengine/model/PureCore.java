@@ -20,6 +20,6 @@ package com.csurf.variationmodule.varyengine.model;
  */
 public interface PureCore {
 
-    Proposal compute(Facts facts, StratgSpec params);
+    Proposal compute(RMatrixFacts RMatrixFacts, StratgSpec params);
 
 } // end interface PureCore

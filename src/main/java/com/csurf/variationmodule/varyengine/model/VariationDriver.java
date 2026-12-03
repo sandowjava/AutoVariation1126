@@ -36,9 +36,9 @@ public final class VariationDriver {
      * {@code facts}, returning one {@link VariationResult} per
      * artGoalSpec in order.
      */
-    public List<VariationResult> run(List<ArtisticGoalSpec> artGoalSpecList, Facts facts) {
+    public List<VariationResult> run(List<ArtisticGoalSpec> artGoalSpecList, RMatrixFacts RMatrixFacts) {
         Objects.requireNonNull(artGoalSpecList, "artGoalSpecList");
-        Objects.requireNonNull(facts, "facts");
+        Objects.requireNonNull(RMatrixFacts, "facts");
         if (artGoalSpecList.isEmpty()) {
             throw new IllegalArgumentException("a variation cycle needs at least the bootstrap artGoalSpec");
         } // end IF
@@ -49,7 +49,7 @@ public final class VariationDriver {
         } // end IF
 
         List<VariationResult> results = new ArrayList<>(artGoalSpecList.size());
-        results.add(engine.execute(artGoalSpecList.get(0), facts));       // bootstrap — the shared base
+        results.add(engine.execute(artGoalSpecList.get(0), RMatrixFacts));       // bootstrap — the shared base
         VariationResult base = results.get(0);
 
         for (int i = 1; i < artGoalSpecList.size(); i++) {
@@ -58,7 +58,7 @@ public final class VariationDriver {
                         "artGoalSpec[" + i + "] carries no FREEZE_SHAPES Stratg — processed rows "
                                 + "in a FrozenShapes cycle freeze a set against the base");
             } // end IF
-            results.add(engine.execute(artGoalSpecList.get(i), facts, base));
+            results.add(engine.execute(artGoalSpecList.get(i), RMatrixFacts, base));
         } // end FOR
         return results;
     } // end method run

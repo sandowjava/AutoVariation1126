@@ -9,10 +9,10 @@ import java.util.Set;
 
 
 /**
- * The {@link Facts} adapter over a {@link SmartPic} — the second stage
+ * The {@link RMatrixFacts} adapter over a {@link SmartPic} — the second stage
  * of the port-rehearsal boundary crossing (v1E §3): a SmartPic supplies
  * the authored {@link ShapeColorPrefs} for each shape, and this adapter
- * exposes them through the engine's read-only {@link Facts} contract.
+ * exposes them through the engine's read-only {@link RMatrixFacts} contract.
  *
  * <p>Deliberately an <b>adapter, not {@code SmartPic implements
  * Facts}</b> (v1E D2): {@code SmartPic} is a domain object and must not
@@ -23,11 +23,11 @@ import java.util.Set;
  * shape IDs keyed by {@code smartShapeNum}, {@code agPref} bounds check,
  * loud missing-shape error.
  */
-public final class SmartPicFacts implements Facts {
+public final class SmartPicRMatrixFacts implements RMatrixFacts {
 
     private final SmartPic smartPic;
 
-    public SmartPicFacts(SmartPic smartPic) {
+    public SmartPicRMatrixFacts(SmartPic smartPic) {
         this.smartPic = Objects.requireNonNull(smartPic, "smartPic");
     } // end constructor
 

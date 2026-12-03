@@ -79,7 +79,7 @@ public class CreateSmartPicFrame extends JFrame {
         createVariationsItem.addActionListener(e -> actions.createVariations());
         smartPicMenu.add(createVariationsItem);
 
-        JMenu controlsInfoMenu = new JMenu("Controls-info");
+        JMenu controlsInfoMenu = new JMenu("4)Controls-info");
 
         userSelectFrozenItem = new JMenuItem("Select Frozen drawObjs");
         userSelectFrozenItem.setEnabled(false); // enabled once a SmartPic is created

@@ -16,7 +16,7 @@ package com.csurf.variationmodule.varyengine.model;
 public interface StratgContext {
 
     /** Read-only per-shape facts (legacy GraphicSmarts-style input). */
-    Facts facts();
+    RMatrixFacts facts();
 
     /** The run state this Stratg writes decisions into (live, or a scratch when nested). */
     RunState runState();

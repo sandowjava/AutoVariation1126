@@ -24,7 +24,7 @@ import java.util.EnumSet;
  */
 class NestedExecutionTest {
 
-    private static final Facts FACTS = AuthoredFactsTable.instance();
+    private static final RMatrixFacts R_MATRIX_FACTS = AuthoredRMatrixFactsTable.instance();
 
     private static StratgSpec spec(StratgType type) {
         return new StratgSpec(type);
@@ -40,9 +40,9 @@ class NestedExecutionTest {
     }
 
     private static VariationRunState liveStateWithAGs() {
-        VariationRunState live = VariationRunState.noBase(FACTS.numShapes());
-        for (int shape : FACTS.shapeIds()) {
-            live.setAG(shape, FACTS.defaultAG(shape));
+        VariationRunState live = VariationRunState.noBase(R_MATRIX_FACTS.numShapes());
+        for (int shape : R_MATRIX_FACTS.shapeIds()) {
+            live.setAG(shape, R_MATRIX_FACTS.defaultAG(shape));
         } // end FOR
         return live;
     }
@@ -54,8 +54,8 @@ class NestedExecutionTest {
         VariationRunState live = liveStateWithAGs();   // decided AGs exist for seeding
         live.setFrozen(3, true);                        // flags inert for cores
 
-        DefaultNestedRunner fast = DefaultNestedRunner.boundTo(FACTS, live, Inputs.noBase());
-        DefaultNestedRunner scratch = DefaultNestedRunner.boundForcingScratch(FACTS, live, Inputs.noBase());
+        DefaultNestedRunner fast = DefaultNestedRunner.boundTo(R_MATRIX_FACTS, live, Inputs.noBase());
+        DefaultNestedRunner scratch = DefaultNestedRunner.boundForcingScratch(R_MATRIX_FACTS, live, Inputs.noBase());
 
         StratgSpec spec = spec921(4);
         for (Seed seed : new Seed[]{Seed.blank(), Seed.of(Channel.AG), Seed.all()}) {
@@ -70,10 +70,10 @@ class NestedExecutionTest {
         live.setFrozen(1, true);
         live.setFrozen(2, true);
 
-        Proposal p = DefaultNestedRunner.boundTo(FACTS, live, Inputs.noBase()).run(spec921(4));
-        Assertions.assertEquals(FACTS.numShapes(),
+        Proposal p = DefaultNestedRunner.boundTo(R_MATRIX_FACTS, live, Inputs.noBase()).run(spec921(4));
+        Assertions.assertEquals(R_MATRIX_FACTS.numShapes(),
                 p.writtenShapes(Channel.AG).size());   // frozen flags are never harvested
-        Assertions.assertEquals(FACTS.defaultAG(13), p.ag(13).get().intValue());
+        Assertions.assertEquals(R_MATRIX_FACTS.defaultAG(13), p.ag(13).get().intValue());
     }
 
     // ---------- scratch path: dependent inner, seeding ----------
@@ -81,7 +81,7 @@ class NestedExecutionTest {
     @Test
     void dependentInner_blankSeedFailsUnderRequireFull() {
         VariationRunState live = liveStateWithAGs();
-        Proposal empty = DefaultNestedRunner.boundTo(FACTS, live, Inputs.noBase())
+        Proposal empty = DefaultNestedRunner.boundTo(R_MATRIX_FACTS, live, Inputs.noBase())
                 .run(spec555("06-09-04-02-legacyTableRowNum0"));   // blank seed → no decided AGs in scratch → nothing written
 
         Assertions.assertTrue(empty.isEmpty());
@@ -96,20 +96,20 @@ class NestedExecutionTest {
         VariationRunState live = liveStateWithAGs();
         // live chain: the same 555 run directly on live (its decided AGs are the seed source)
         VariationRunState chained = liveStateWithAGs();
-        BasicStratgContext ctx = BasicStratgContext.withoutRunner(FACTS, chained, Inputs.noBase());
+        BasicStratgContext ctx = BasicStratgContext.withoutRunner(R_MATRIX_FACTS, chained, Inputs.noBase());
         new AssignAnchorHuesStratg()
                 .execute(ctx, spec555("06-09-04-02-legacyTableRowNum0"));
 
-        Proposal nested = DefaultNestedRunner.boundTo(FACTS, live, Inputs.noBase())
+        Proposal nested = DefaultNestedRunner.boundTo(R_MATRIX_FACTS, live, Inputs.noBase())
                 .run(spec555("06-09-04-02-legacyTableRowNum0"), Seed.of(Channel.AG));
 
         // the proposal equals what the live-chain 555 wrote — and live AGs were never touched
-        Assertions.assertEquals(FACTS.numShapes(), nested.writtenShapes(Channel.HUE).size());
-        for (int shape : FACTS.shapeIds()) {
+        Assertions.assertEquals(R_MATRIX_FACTS.numShapes(), nested.writtenShapes(Channel.HUE).size());
+        for (int shape : R_MATRIX_FACTS.shapeIds()) {
             Assertions.assertEquals(chained.hue(shape).get(), nested.hue(shape).get(),
                     "nested hue shape " + shape);
         } // end FOR
-        for (int shape : FACTS.shapeIds()) {
+        for (int shape : R_MATRIX_FACTS.shapeIds()) {
             Assertions.assertFalse(live.hue(shape).isPresent());   // scratch isolation
         } // end FOR
     }
@@ -118,22 +118,22 @@ class NestedExecutionTest {
 
     @Test
     void alternateAGPools_endToEndAlternation() {
-        VariationRunState live = VariationRunState.noBase(FACTS.numShapes());
-        DefaultNestedRunner runner = DefaultNestedRunner.boundTo(FACTS, live, Inputs.noBase());
+        VariationRunState live = VariationRunState.noBase(R_MATRIX_FACTS.numShapes());
+        DefaultNestedRunner runner = DefaultNestedRunner.boundTo(R_MATRIX_FACTS, live, Inputs.noBase());
 
         StratgSpec spec = spec(StratgType.ALTERNATE_AG_POOLS)
                 .bind(StratgParam.FIRST_PREF_LEVEL, 4)     // odd shapes → defaultAG pool
                 .bind(StratgParam.SECOND_PREF_LEVEL, 2);   // even shapes → midMin pool
 
         new AlternateAGPoolsStratg().execute(
-                BasicStratgContext.of(FACTS, live, Inputs.noBase(), runner), spec);
+                BasicStratgContext.of(R_MATRIX_FACTS, live, Inputs.noBase(), runner), spec);
 
         Proposal oddPool = new AssignAGsStratg()
-                .compute(FACTS, spec921(4));
+                .compute(R_MATRIX_FACTS, spec921(4));
         Proposal evenPool = new AssignAGsStratg()
-                .compute(FACTS, spec921(2));
+                .compute(R_MATRIX_FACTS, spec921(2));
 
-        for (int shape : FACTS.shapeIds()) {
+        for (int shape : R_MATRIX_FACTS.shapeIds()) {
             int expected = (shape % 2 == 1 ? oddPool : evenPool).ag(shape).get().intValue();
             Assertions.assertEquals(expected, live.ag(shape).get().intValue(),
                     "shape " + shape + " parity pool");
@@ -144,16 +144,16 @@ class NestedExecutionTest {
 
     @Test
     void runRejectsNotFullySpecifiedSpec() {
-        VariationRunState live = VariationRunState.noBase(FACTS.numShapes());
-        DefaultNestedRunner runner = DefaultNestedRunner.boundTo(FACTS, live, Inputs.noBase());
+        VariationRunState live = VariationRunState.noBase(R_MATRIX_FACTS.numShapes());
+        DefaultNestedRunner runner = DefaultNestedRunner.boundTo(R_MATRIX_FACTS, live, Inputs.noBase());
         Assertions.assertThrows(IllegalArgumentException.class,
                 () -> runner.run(spec(StratgType.ASSIGN_AGS)));   // controlLevel open
     }
 
     @Test
     void nestedFlagWriteFailsLoudly() {
-        VariationRunState live = VariationRunState.noBase(FACTS.numShapes());
-        DefaultNestedRunner runner = DefaultNestedRunner.boundTo(FACTS, live, Inputs.noBase());
+        VariationRunState live = VariationRunState.noBase(R_MATRIX_FACTS.numShapes());
+        DefaultNestedRunner runner = DefaultNestedRunner.boundTo(R_MATRIX_FACTS, live, Inputs.noBase());
 
         StratgSpec freezeSpec = spec(StratgType.FREEZE_SHAPES).bind(StratgParam.FROZEN_SET, 0);
         IllegalStateException thrown = Assertions.assertThrows(IllegalStateException.class,
