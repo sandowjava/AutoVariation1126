@@ -1,7 +1,7 @@
 package com.csurf.variationmodule.view;
 
 import com.csurf.templatecore.view.TemplateWorkFrame;
-import com.csurf.variationmodule.controller.CreateSmartPicController;
+import com.csurf.variationmodule.controller.SmartPicTopUIController;
 import com.csurf.variationmodule.controller.UserSelectFrozenController;
 import com.csurf.variationmodule.model.SmartPic;
 
@@ -27,7 +27,7 @@ import java.awt.event.WindowEvent;
  * <p>Workflow: the user selects DrawObjs in the template window, returns
  * here, and commits once with "Use current selection as the frozen set".
  * The committed set replaces any previous user set on the
- * CreateSmartPicController and becomes the seventh "user (N shapes)"
+ * SmartPicTopUIController and becomes the seventh "user (N shapes)"
  * entry in the next run-parameters dialog. An empty selection commits an
  * empty set (freeze nothing) after a warning confirm.
  *
@@ -45,11 +45,11 @@ public class UserSelectFrozenFrame extends JFrame {
     private JLabel statusLabel;
 
     /**
-     * @param owner     the CreateSmartPicController that receives the committed set
+     * @param owner     the SmartPicTopUIController that receives the committed set
      * @param smartPic  the current SmartPic (validation target)
      * @param workFrame the scratch TemplateWorkFrame hosting the selection
      */
-    public UserSelectFrozenFrame(CreateSmartPicController owner, SmartPic smartPic,
+    public UserSelectFrozenFrame(SmartPicTopUIController owner, SmartPic smartPic,
                                  TemplateWorkFrame workFrame) {
         super("Select Frozen drawObjs");
         this.controller = new UserSelectFrozenController(owner, smartPic, workFrame);

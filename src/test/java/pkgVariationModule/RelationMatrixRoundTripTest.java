@@ -60,8 +60,8 @@ class RelationMatrixRoundTripTest {
         }
 
         // the v2 SmartPic must carry the same prefs as the v1 SmartPic
-        SmartPic v1Pic = factory.createSmartPic(template, v1File);
-        SmartPic v2Pic = factory.createSmartPic(template, v2File);
+        SmartPic v1Pic = factory.createSmartPic(template, v1File, "test-pic-v1");
+        SmartPic v2Pic = factory.createSmartPic(template, v2File, "test-pic-v2");
         Assertions.assertEquals(v1Pic.numShapes(), v2Pic.numShapes());
         for (int shape = 1; shape <= v1Pic.numShapes(); shape++) {
             ShapeColorPrefs a = v1Pic.smartDrawObj(shape).colorPrefs();
@@ -78,7 +78,7 @@ class RelationMatrixRoundTripTest {
         Template template = loadTemplate();
         SmartPicFactory factory = new SmartPicFactory();
         Path v1File = StorageConfig.getAgPrefsPath().resolve(AGPREFS_NAME);
-        SmartPic pic = factory.createSmartPic(template, v1File);
+        SmartPic pic = factory.createSmartPic(template, v1File, "test-pic");
 
         RelationMatrix matrix = new RelationMatrix(pic);
         Assertions.assertEquals(pic.numShapes(), matrix.numShapes());

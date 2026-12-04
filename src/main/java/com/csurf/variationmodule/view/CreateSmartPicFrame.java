@@ -28,26 +28,14 @@ public class CreateSmartPicFrame extends JFrame {
         void chooseAgPrefsFile();
         /** User chose "Create SmartPic". */
         void createSmartPic();
-        /** User chose "Create 12 Variations". */
-        void createVariations();
-        /** User chose "Template drawObj list" (Controls-info menu). */
-        void showTemplateDrawObjList();
-        /** User chose "Hue anchors/ frozen" (Controls-info menu). */
-        void showHueAnchorsFrozen();
-        /** User chose "Save new AGHuePattern..." (Patterns menu). */
-        void saveAGHuePattern();
-        /** User chose "Help -open help doc" (Controls-info menu). */
+        /** User chose "Help -open help doc" (Help menu). */
         void showHelpDoc();
-
-        void showUserSelectFrozenFrame();
     } // end interface Actions
 
     private final JLabel templateLabel;
+    private final JLabel smartPicNameLabel;
     private final JLabel relationMatrixLabel;
     private final JLabel statusLabel;
-    private final JMenuItem drawObjListItem;
-    private final JMenuItem hueAnchorsItem;
-    private final JMenuItem userSelectFrozenItem;
 
     /**
      * @param actions menu-action callbacks (the controller)
@@ -73,59 +61,33 @@ public class CreateSmartPicFrame extends JFrame {
         createItem.addActionListener(e -> actions.createSmartPic());
         smartPicMenu.add(createItem);
 
-        smartPicMenu.addSeparator();
-
-        JMenuItem createVariationsItem = new JMenuItem("Create 12 Variations");
-        createVariationsItem.addActionListener(e -> actions.createVariations());
-        smartPicMenu.add(createVariationsItem);
-
-        JMenu controlsInfoMenu = new JMenu("4)Controls-info");
-
-        userSelectFrozenItem = new JMenuItem("Select Frozen drawObjs");
-        userSelectFrozenItem.setEnabled(false); // enabled once a SmartPic is created
-        userSelectFrozenItem.addActionListener(e -> actions.showUserSelectFrozenFrame());
-        controlsInfoMenu.add(userSelectFrozenItem);
-
-        drawObjListItem = new JMenuItem("Template drawObj list");
-        drawObjListItem.setEnabled(false); // enabled once a Template is chosen
-        drawObjListItem.addActionListener(e -> actions.showTemplateDrawObjList());
-        controlsInfoMenu.add(drawObjListItem);
-
-        JMenuItem saveAGHuePatternItem = new JMenuItem("Save AGHuePattern...");
-        saveAGHuePatternItem.addActionListener(e -> actions.saveAGHuePattern());
-        controlsInfoMenu.add(saveAGHuePatternItem);
-
-        hueAnchorsItem = new JMenuItem("Hue anchors/ frozen");
-        hueAnchorsItem.setEnabled(false); // enabled once a SmartPic is created
-        hueAnchorsItem.addActionListener(e -> actions.showHueAnchorsFrozen());
-        controlsInfoMenu.add(hueAnchorsItem);
-
-        controlsInfoMenu.addSeparator();
-
+        JMenu helpMenu = new JMenu("Help");
         JMenuItem helpDocItem = new JMenuItem("Help -open help doc");
         helpDocItem.addActionListener(e -> actions.showHelpDoc());
-        controlsInfoMenu.add(helpDocItem);
+        helpMenu.add(helpDocItem);
 
         JMenuBar menuBar = new JMenuBar();
         menuBar.add(templateMenu);
         menuBar.add(relationMatrixMenu);
         menuBar.add(smartPicMenu);
-        menuBar.add(controlsInfoMenu);
+        menuBar.add(helpMenu);
         setJMenuBar(menuBar);
 
-        JPanel content = new JPanel(new GridLayout(3, 1, 0, 6));
+        JPanel content = new JPanel(new GridLayout(4, 1, 0, 6));
         content.setBorder(new EmptyBorder(12, 12, 12, 12));
         templateLabel = new JLabel("Template for shapes: (none chosen)");
+        smartPicNameLabel = new JLabel("SmartPic name: (none yet)");
         relationMatrixLabel = new JLabel("RMatrix for AGprefs: (none chosen)");
         statusLabel = new JLabel(" ");
         content.add(templateLabel);
+        content.add(smartPicNameLabel);
         content.add(relationMatrixLabel);
         content.add(statusLabel);
 
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(content, BorderLayout.CENTER);
 
-        setPreferredSize(new Dimension(420, 150));
+        setPreferredSize(new Dimension(420, 180));
         pack();
         setResizable(false);
     }
@@ -135,19 +97,12 @@ public class CreateSmartPicFrame extends JFrame {
         templateLabel.setText("Template for shapes: " + name);
     }
 
-    /** Enables/disables the "Template drawObj list" menu item. */
-    public void setDrawObjListEnabled(boolean enabled) {
-        drawObjListItem.setEnabled(enabled);
-    }
-
-    /** Enables/disables the "Hue anchors/ frozen" menu item. */
-    public void setHueAnchorsEnabled(boolean enabled) {
-        hueAnchorsItem.setEnabled(enabled);
-    }
-
-    /** Enables/disables the "Select Frozen drawObjs" menu item. */
-    public void setUserSelectFrozenEnabled(boolean enabled) {
-        userSelectFrozenItem.setEnabled(enabled);
+    /**
+     * Displays the pending SmartPic name the user gave at Template-selection
+     * time (it becomes the created SmartPic's name).
+     */
+    public void setSmartPicName(String name) {
+        smartPicNameLabel.setText("SmartPic name: " + name);
     }
 
     /** Displays the chosen AGprefs defaults file's label. */

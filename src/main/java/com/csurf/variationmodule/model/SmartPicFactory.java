@@ -83,24 +83,26 @@ public final class SmartPicFactory {
      *
      * @param template    the chosen Template; provides shape order and names
      * @param agPrefsFile path to the JSON defaults file
+     * @param name        the user-given SmartPic name; validated by the
+     *                    {@link SmartPic} constructor
      * @return the new SmartPic
      * @throws SmartPicFactoryException if the file is invalid or its row
      *                                  count differs from the Template's draw-object count
      */
-    public SmartPic createSmartPic(Template template, Path agPrefsFile) {
+    public SmartPic createSmartPic(Template template, Path agPrefsFile, String name) {
         Objects.requireNonNull(template, "template must not be null");
         AgPrefsDocument doc = loadAgPrefs(agPrefsFile);
         List<DrawObj> drawObjs = template.getAllDrawObjs();
 
         if (doc.formatVersion() == AgPrefsDocument.FORMAT_UUID) {
-            return createSmartPicByUuid(template, drawObjs, doc, agPrefsFile);
+            return createSmartPicByUuid(template, drawObjs, doc, agPrefsFile, name);
         }
-        return createSmartPicByPosition(template, drawObjs, doc, agPrefsFile);
+        return createSmartPicByPosition(template, drawObjs, doc, agPrefsFile, name);
     }
 
     /** v1 path: row N binds to drawObjs.get(N-1) — the positional contract. */
     private SmartPic createSmartPicByPosition(Template template, List<DrawObj> drawObjs,
-                                              AgPrefsDocument doc, Path agPrefsFile) {
+                                              AgPrefsDocument doc, Path agPrefsFile, String name) {
         if (drawObjs.size() != doc.shapes.size()) {
             throw new SmartPicFactoryException("AGprefs file " + agPrefsFile
                     + " has " + doc.shapes.size() + " shape rows but Template has "
@@ -122,7 +124,7 @@ public final class SmartPicFactory {
                     drawObj.getUniqueId(),
                     new ShapeColorPrefs(row.valueTarget, row.defaultAG, row.agPrefs)));
         }
-        return new SmartPic(smartDrawObjs);
+        return new SmartPic(name, smartDrawObjs);
     }
 
     /**
@@ -131,7 +133,7 @@ public final class SmartPicFactory {
      * follow Template draw order regardless of file row order.
      */
     private SmartPic createSmartPicByUuid(Template template, List<DrawObj> drawObjs,
-                                          AgPrefsDocument doc, Path agPrefsFile) {
+                                          AgPrefsDocument doc, Path agPrefsFile, String name) {
         // index rows by UUID (uniqueness checked in validate)
         Map<UUID, ShapeRow> rowsByUuid = new HashMap<>();
         for (ShapeRow row : doc.shapes) {
@@ -173,7 +175,7 @@ public final class SmartPicFactory {
                     drawObj.getUniqueId(),
                     new ShapeColorPrefs(row.valueTarget, row.defaultAG, row.agPrefs)));
         }
-        return new SmartPic(smartDrawObjs);
+        return new SmartPic(name, smartDrawObjs);
     }
 
     /**

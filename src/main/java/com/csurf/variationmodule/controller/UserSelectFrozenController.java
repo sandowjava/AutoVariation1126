@@ -21,7 +21,7 @@ import java.util.logging.Logger;
  * <p>The user selects DrawObjs in a scratch TemplateWorkFrame (a fresh copy
  * of the SmartPic's Template); a single commit maps the selection to
  * 1-based shape IDs and delivers it to
- * {@link CreateSmartPicController#setUserFrozenShapes}.
+ * {@link SmartPicTopUIController#setUserFrozenShapes}.
  *
  * <p>Mapping (design doc §3.2): <b>positional</b> — {@code shapeNum =
  * getAllDrawObjs().indexOf(drawObj) + 1}, the same contract SmartPicFactory
@@ -38,16 +38,16 @@ public class UserSelectFrozenController {
 
     private static final Logger LOG = Logger.getLogger(UserSelectFrozenController.class.getName());
 
-    private final CreateSmartPicController owner;
+    private final SmartPicTopUIController owner;
     private final SmartPic smartPic;
     private final TemplateWorkFrame workFrame;
 
     /**
-     * @param owner     the CreateSmartPicController that receives the committed set
+     * @param owner     the SmartPicTopUIController that receives the committed set
      * @param smartPic  the current SmartPic (validation target for shape IDs)
      * @param workFrame the scratch TemplateWorkFrame hosting the selection
      */
-    public UserSelectFrozenController(CreateSmartPicController owner, SmartPic smartPic,
+    public UserSelectFrozenController(SmartPicTopUIController owner, SmartPic smartPic,
                                       TemplateWorkFrame workFrame) {
         if (owner == null || smartPic == null || workFrame == null) {
             throw new IllegalArgumentException("owner, smartPic, and workFrame are required");

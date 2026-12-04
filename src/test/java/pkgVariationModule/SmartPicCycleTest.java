@@ -135,7 +135,7 @@ class SmartPicCycleTest {
     private static RMatrixFacts loadSmartPicFacts(TemplateStorage storage) {
         Template template = storage.loadTemplate(TEMPLATE_NAME);
         SmartPic smartPic = new SmartPicFactory().createSmartPic(
-                template, StorageConfig.getAgPrefsPath().resolve(AGPREFS_NAME));
+                template, StorageConfig.getAgPrefsPath().resolve(AGPREFS_NAME), "test-smartpic");
         return new SmartPicRMatrixFacts(smartPic);
     }
 
