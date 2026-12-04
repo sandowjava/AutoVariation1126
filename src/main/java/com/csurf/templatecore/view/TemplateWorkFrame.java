@@ -690,6 +690,10 @@ public class TemplateWorkFrame extends JFrame
             }
             @Override
             public void windowClosed(WindowEvent e) {
+                // Safety net: cleanup() runs on windowClosing only, so a
+                // programmatic dispose() reaches here with linked children
+                // still open — dispose them too (no-op if already cleared).
+                closeAllLinkedFrames();
                 removeLinkedFrameShortcuts();
             }
         });
@@ -1697,10 +1701,24 @@ public class TemplateWorkFrame extends JFrame
 
         HueNumGUI someHueNumGUI = HueNumGUI.getHueNumGUIInstance(hueNumCode + 1);
         MonotriWorkFrame newFrame = new MonotriWorkFrame(this, someHueNumGUI);
-        
+
+        linkMonotriFrame(newFrame);
+        newFrame.setVisible(true);
+        System.out.println("DEBUG: New MonotriWorkFrame created and shown");
+    }
+
+    /**
+     * Registers a spawned MonotriWorkFrame as a linked child of this frame:
+     * adds it to {@link #linkedMonoTriFrames} (so it is disposed by
+     * {@link #closeAllLinkedFrames()}, refreshed on Template load, and
+     * eligible for the linked-frame shortcuts), tracks it as
+     * {@link #activeMonoTriFrame} while focused, and removes it when it
+     * closes. Every {@code new MonotriWorkFrame} spawn site must call this.
+     */
+    private void linkMonotriFrame(MonotriWorkFrame newFrame) {
         activeMonoTriFrame = newFrame;
         System.out.println("DEBUG: New MonotriWorkFrame created and set as active");
-        
+
         newFrame.addWindowFocusListener(new WindowFocusListener() {
             @Override
             public void windowGainedFocus(WindowEvent e) {
@@ -1711,7 +1729,7 @@ public class TemplateWorkFrame extends JFrame
             public void windowLostFocus(WindowEvent e) {
             }
         });
-        
+
         newFrame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
@@ -1722,10 +1740,8 @@ public class TemplateWorkFrame extends JFrame
                 System.out.println("DEBUG: MonotriWorkFrame closed, active frame updated");
             }
         });
-        
+
         linkedMonoTriFrames.add(newFrame);
-        newFrame.setVisible(true);
-        System.out.println("DEBUG: New MonotriWorkFrame created and shown");
     } 
 
     /**
@@ -1745,6 +1761,7 @@ public class TemplateWorkFrame extends JFrame
                 
                 // Open MonotriWorkFrame with this hue
                 MonotriWorkFrame monotriWorkFrame = new MonotriWorkFrame(this, hueNumGUI, colorPt);
+                linkMonotriFrame(monotriWorkFrame);
                 monotriWorkFrame.setVisible(true);
             }
         } else {
@@ -1756,6 +1773,7 @@ public class TemplateWorkFrame extends JFrame
             
             // Open MonotriWorkFrame with default hue
             MonotriWorkFrame monotriWorkFrame = new MonotriWorkFrame(this, defaultHueNumGUI);
+            linkMonotriFrame(monotriWorkFrame);
             monotriWorkFrame.setVisible(true);
         }
     }  // end method openMonotriWorkFrameWithCurrentHue
@@ -1782,6 +1800,7 @@ public class TemplateWorkFrame extends JFrame
 
                 // Open MonotriWorkFrame with this hue
                 MonotriWorkFrame monotriWorkFrame = new MonotriWorkFrame(this, hueNumGUI, colorPt);
+                linkMonotriFrame(monotriWorkFrame);
                 monotriWorkFrame.setVisible(true);
             }
         } else {
@@ -1793,6 +1812,7 @@ public class TemplateWorkFrame extends JFrame
 
             // Open MonotriWorkFrame with default hue
             MonotriWorkFrame monotriWorkFrame = new MonotriWorkFrame(this, defaultHueNumGUI);
+            linkMonotriFrame(monotriWorkFrame);
             monotriWorkFrame.setVisible(true);
         }
     }  // end method openMonotriWorkFrameWCurrFocusSwatch

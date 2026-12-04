@@ -179,6 +179,39 @@ public class CreateSmartPicController implements CreateSmartPicFrame.Actions {
         }
     }
 
+    /**
+     * Inline rename prompt shown when "Create SmartPic" hits a name that is
+     * already leased by an open usage session: warns and re-prompts until
+     * the entry both passes {@link SmartPic#nameError(String)} and is
+     * unused. Returns the trimmed name, or null when the user cancels
+     * (which aborts the creation).
+     */
+    private String chooseNewSessionName(String takenName) {
+        String prompt = "<html>A SmartPic session named \"" + takenName
+                + "\" is already open.<br>Enter a different name (max "
+                + SmartPic.MAX_NAME_LENGTH + " chars), or Cancel:</html>";
+        String input = takenName;
+        while (true) {
+            Object result = JOptionPane.showInputDialog(frame, prompt,
+                    "SmartPic name in use", JOptionPane.WARNING_MESSAGE, null, null, input);
+            if (result == null) {
+                return null; // cancelled — no session is spawned
+            }
+            input = result.toString().trim();
+            String error = SmartPic.nameError(input);
+            if (error == null) {
+                if (!SmartPicTopUIController.isNameInUse(input)) {
+                    return input;
+                }
+                prompt = "<html>\"" + input + "\" is also in use."
+                        + "<br>Enter a different name, or Cancel:</html>";
+            } else {
+                prompt = "<html>" + error
+                        + ".<br>Enter a different name, or Cancel:</html>";
+            }
+        }
+    }
+
     @Override
     public void chooseAgPrefsFile() {
         File startDir = ensureAgPrefsDir();
@@ -205,6 +238,16 @@ public class CreateSmartPicController implements CreateSmartPicFrame.Actions {
         if (chosenAgPrefsPath == null) {
             showError("Choose an AGprefs defaults file first (SmartPic menu).");
             return;
+        }
+        // Hard-enforce unique session names: warn and prompt for a different
+        // name rather than spawning a duplicate-named usage session.
+        if (SmartPicTopUIController.isNameInUse(pendingSmartPicName)) {
+            String renamed = chooseNewSessionName(pendingSmartPicName);
+            if (renamed == null) {
+                return; // user cancelled — no session is spawned
+            }
+            pendingSmartPicName = renamed;
+            frame.setSmartPicName(renamed);
         }
         SmartPic created;
         try {

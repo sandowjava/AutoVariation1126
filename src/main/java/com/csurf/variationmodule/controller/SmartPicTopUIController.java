@@ -1,6 +1,7 @@
 package com.csurf.variationmodule.controller;
 
 import com.csurf.core.ApplicationMediator;
+import com.csurf.core.NameRegistry;
 import com.csurf.ostwald.domainmonotri.model.ColorPtOstDot;
 import com.csurf.templatecore.model.DrawObj;
 import com.csurf.templatecore.model.PaletteWName;
@@ -28,6 +29,8 @@ import com.csurf.variationmodule.view.VariationDisplayFrame;
 import javax.swing.*;
 import java.awt.GridLayout;
 import java.awt.Point;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,6 +68,25 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
      */
     private static final int USER_FROZEN = -1;
 
+    /**
+     * Shared registry of open usage sessions keyed by SmartPic name — the
+     * single namespace enforcing unique session names app-wide (sessions
+     * outlive and cross CreateSmartPicController instances, so the
+     * registry cannot live there). A session's name is leased at
+     * construction and released when its SmartPicTopUIFrame closes.
+     */
+    private static final NameRegistry<SmartPicTopUIController> OPEN_SESSIONS =
+            new NameRegistry<>();
+
+    /**
+     * True if a SmartPic usage session named {@code name} is currently
+     * open. The creation controller checks this before creating so it can
+     * prompt for a different name instead of colliding.
+     */
+    public static boolean isNameInUse(String name) {
+        return OPEN_SESSIONS.isNameInUse(name);
+    }
+
     private final ApplicationMediator mediator;
     private final TemplateStorage storage;
     private final SmartPicTopUIFrame frame;
@@ -101,7 +123,20 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
         this.smartPic = smartPic;
         this.chosenTemplate = chosenTemplate;
         this.chosenTemplateFile = chosenTemplateFile;
+        if (!OPEN_SESSIONS.tryRegister(smartPic.name(), this)) {
+            // Defensive: the creation controller pre-checks isNameInUse, so
+            // reaching this means a racing or unmanaged duplicate name.
+            throw new IllegalStateException(
+                    "a SmartPic session named '" + smartPic.name() + "' is already open");
+        }
         this.frame = new SmartPicTopUIFrame(this, smartPic);
+        // Closing the frame ends the usage session — release the name.
+        frame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                OPEN_SESSIONS.deregister(smartPic.name(), SmartPicTopUIController.this);
+            }
+        });
     }
 
     /** Opens the SmartPicTopUIFrame at the given location. */
