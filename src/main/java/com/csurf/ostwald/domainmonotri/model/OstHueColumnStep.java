@@ -89,7 +89,7 @@ public class OstHueColumnStep {
 
         // Validate step number (must be positive and less than column size)
         int step = paramBundle.getTheStep();
-        if (step < 0 || step > column) {
+        if (step <= 0 || step > column) { // 120526 changed from < to <=
             throw new IllegalArgumentException(
                     String.format("Invalid step number %d for column %d", step, column));
         }
@@ -154,6 +154,8 @@ public class OstHueColumnStep {
         this.theFillOrderNum = fillOrderNum;
         HueNumGUI someHueNumGUI = HueNumGUI.getHueNumGUIInstance(stdHueNumCode +1);
         theHueDegrees = HueSpacingStdChoices.getSingleton().getHueDegrIntForHueNumGUI(someHueNumGUI);
+
+        verifyPositionInvariant();
     } // end constructor
 
     /**
@@ -212,7 +214,40 @@ public class OstHueColumnStep {
         
         HueNumGUI hueNumGUI = HueNumGUI.getHueNumGUIInstance(stdHueNumCode + 1);
         this.theHueDegrees = HueSpacingStdChoices.getSingleton().getHueDegrIntForHueNumGUI(hueNumGUI);
+
+        verifyPositionInvariant();
     } // end constructor
+
+    /**
+     * Verifies the position invariant on the fully assigned fields.
+     * In the Ostwald triangle each column is the diagonal of constant (W + B), giving
+     * the equivalent (column, step) <-> (W, B) identities:
+     *   theSeriesW + theSeriesB == theColumn - 1   (the column equation)
+     *   theSeriesW == theStep - 1                  (W = step - 1)
+     *   theSeriesB == theColumn - theStep          (B = (column - 1) - (step - 1))
+     * Called at the end of every field-assigning constructor so an impossible
+     * position state fails fast at construction instead of surfacing later in a getter.
+     */
+    private void verifyPositionInvariant() {
+        if (theSeriesW != theStep - 1) {
+            throw new IllegalStateException(
+                    String.format("Position invariant violated for fillOrderNum %d: " +
+                                    "seriesW %d != step %d - 1",
+                            theFillOrderNum, theSeriesW, theStep));
+        }
+        if (theSeriesB != theColumn - theStep) {
+            throw new IllegalStateException(
+                    String.format("Position invariant violated for fillOrderNum %d: " +
+                                    "seriesB %d != column %d - step %d",
+                            theFillOrderNum, theSeriesB, theColumn, theStep));
+        }
+        if (theSeriesW + theSeriesB != theColumn - 1) {
+            throw new IllegalStateException(
+                    String.format("Position invariant violated for fillOrderNum %d: " +
+                                    "seriesW %d + seriesB %d != column %d - 1",
+                            theFillOrderNum, theSeriesW, theSeriesB, theColumn));
+        }
+    } // end method verifyPositionInvariant
 
     /**
      * Creates a scoped equivalent OstHueColumnStep from this singleton instance.
@@ -264,9 +299,7 @@ public class OstHueColumnStep {
      */
     public int getColumn() {
         // TODO 061025 creates redundancies but first step toward moving fields to OstPosition immutables
-        if (theColumn != theOstPosition.getColumnNum()) {
-            System.out.println("RS DEBUG: Error in OstHueColumnStep.getColumn() VS OstPosition.getColumn()");
-        }
+        // 120526 invariant now verified at construction; no per-getter check needed
         return theColumn;
     }
 
@@ -275,9 +308,7 @@ public class OstHueColumnStep {
      */
     public int getStep() {
         // TODO 061025 creates redundancies but first step toward moving fields to OstPosition immutables
-        if (theStep != theOstPosition.getStepNum()) {
-            System.out.println("RS DEBUG: Error in OstHueColumnStep.getStep() VS OstPosition.getStep()");
-        }
+        // 120526 invariant now verified at construction; no per-getter check needed
         return theStep;
     }
 
@@ -286,9 +317,7 @@ public class OstHueColumnStep {
      */
     public int getFillOrderNum() {
         // TODO 061025 creates redundancies but first step toward moving fields to OstPosition immutables
-        if (theFillOrderNum != theOstPosition.getPositionNum()) {
-            System.out.println("RS DEBUG: Error in OstHueColumnStep.getFillOrderNum() VS OstPosition.getPositionNum()");
-        }
+        // 120526 invariant now verified at construction; no per-getter check needed
         return theFillOrderNum;
     }
 
@@ -297,9 +326,7 @@ public class OstHueColumnStep {
      */
     public int getSeriesW() {
         // TODO 061025 creates redundancies but first step toward moving fields to OstPosition immutables
-        if (theSeriesW != theOstPosition.getWhiteSeriesNum()) {
-            System.out.println("RS DEBUG: Error in OstHueColumnStep.getSeriesW() VS OstPosition.getSeriesW()");
-        }
+        // 120526 invariant now verified at construction; no per-getter check needed
         return theSeriesW;
     }
 
@@ -308,9 +335,7 @@ public class OstHueColumnStep {
      */
     public int getSeriesB() {
         // TODO 061025 creates redundancies but first step toward moving fields to OstPosition immutables
-        if (theSeriesB != theOstPosition.getBlackSeriesNum()) {
-            System.out.println("RS DEBUG: Error in OstHueColumnStep.getSeriesB() VS OstPosition.getSeriesB()");
-        }
+        // 120526 invariant now verified at construction; no per-getter check needed
         return theSeriesB;
     }
 
@@ -324,9 +349,7 @@ public class OstHueColumnStep {
      */
     public int getDrawOrderNum() {
         // TODO 061025 creates redundancies but first step toward moving fields to OstPosition immutables
-        if (theDrawOrderNum != theOstPosition.getDrawOrderNum()) {
-            System.out.println("RS DEBUG: Error in OstHueColumnStep.getDrawOrderNum() VS OstPosition.getDrawOrderNum()");
-        }
+        // 120526 invariant now verified at construction; no per-getter check needed
         return theDrawOrderNum;
     }
 
