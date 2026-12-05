@@ -564,6 +564,7 @@ public class TemplatePaletteShift {
      * 2. shift in Wseries is negative, check Wseries shift-result does not go under the min
      * 3. shift in Bseries is positive, check Bseries shift-result does not go over the max
      * 4. shift in Bseries is negative, check Bseries shift-result does not go under the min
+     * 5. check combined W+B shift-result does not go over 11 (the triangle's gray-scale hypotenuse)
      *
      * If any of the checks fail, the method will return false.
      *
@@ -581,6 +582,7 @@ public class TemplatePaletteShift {
         // 2. shift in Wseries is negative, check Wseries shift-result does not go under the min
         // 3. shift in Bseries is positive, check Bseries shift-result does not go over the max
         // 4. shift in Bseries is negative, check Bseries shift-result does not go under the min
+        // 5. check combined W+B shift-result does not go over 11 (the triangle's gray-scale hypotenuse)
         if (shiftSpecify.getShiftWSeries() > 0) {
             // shift in Wseries is positive, check Wseries shift-result does not go over the max
             int maxWSeries = someSelectionGroup.getHighestWseries();
@@ -613,6 +615,15 @@ public class TemplatePaletteShift {
             } // end INNER IF
         } // end OUTER IF
 
+        // 120526 the per-axis checks above cannot catch a position leaving the triangle through
+        // the gray-scale hypotenuse: valid Ostwald positions require Wseries + Bseries <= 11.
+        // The group's max (W+B) + the uniform (shiftW + shiftB) bounds every object's shifted sum.
+        int maxWseriesPlusBseries = someSelectionGroup.getHighestWseriesPlusBseries();
+        if (maxWseriesPlusBseries + shiftSpecify.getShiftWSeries()
+                + shiftSpecify.getShiftBSeries() > 11) {
+            return isDragShiftPossible; // isDragShiftPossible = false;
+        } // end IF
+
         // If we get here, all checks passed, or both Wseries shift and Bseries shift are ZERO (= no shift)
         isDragShiftPossible = true;
 
@@ -638,6 +649,18 @@ public class TemplatePaletteShift {
 
         // create new ColorPtOstDot with shifted Wseries and Bseries
         ColorPtOstDot newColor = theMonotriPage.getColorByWseriesBseries(newWseries, newBseries);
+
+        // 120526 belt-and-suspenders: groupDragShiftChecksOK should already have rejected any
+        // shift that lands outside the triangle, so a null here means a deeper bug. Fail loudly
+        // for THIS DrawObj only - the caller's per-object catch logs it and leaves the DrawObj
+        // with its original color.
+        if (newColor == null) {
+            throw new IllegalStateException(
+                    "No color at shifted position (W=" + newWseries + ", B=" + newBseries +
+                            ") on hue page " + hueNumUnchanged + " for DrawObj '" +
+                            someDrawObj.getName() + "'");
+        }
+
         // swap in the new color/position into the DrawObj that got passed in as parameter
         someDrawObj.setColor(newColor);
 

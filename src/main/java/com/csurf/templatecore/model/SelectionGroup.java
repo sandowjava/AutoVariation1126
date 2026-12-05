@@ -397,4 +397,24 @@ public class SelectionGroup {
 
         return highestWseries;
     } // end method getHighestWseries
+
+    /**
+     * Highest combined W+B series value over all positions in the group.
+     * 120526 needed for the Ostwald triangle boundary check: valid positions
+     * require Wseries + Bseries <= 11 (the gray-scale axis IS W+B == 11).
+     *
+     * @return maximum of (whiteSeriesNum + blackSeriesNum) across the group
+     */
+    public int getHighestWseriesPlusBseries() {
+        OstPosition[] positions = getAllPositions();
+        int highestSum = -313;
+        for (OstPosition position : positions) {
+            int sum = position.getWhiteSeriesNum() + position.getBlackSeriesNum();
+            if (sum > highestSum) {
+                highestSum = sum;
+            }
+        } // end FOR
+
+        return highestSum;
+    } // end method getHighestWseriesPlusBseries
 } // end class SelectionGroup

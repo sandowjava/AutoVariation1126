@@ -167,16 +167,16 @@ public class DrawObj implements PipeOneColor {
 
     @Override
     public void setColor(ColorPtOstDot color) {
-        System.out.println("DEBUG: DrawObj.setColor called with color: " + color);
         if (color == null) {
-            System.out.println("DEBUG: Color is null, defaulting to internal hue 0 (user-facing hue 1)");
-            ColorPtOstDot defaultFillColor = MonotriBook.getInstance().getPureHueColorByCodeHueNum(0); // Internal hue 0 = user-facing hue 1
-            this.fillColorOstdot = defaultFillColor;
-        } else {
-            System.out.println("DEBUG: Setting color with hue: " + color.getOstHCS().getStdCodeHueNum() +
-                    ", fillOrder: " + color.getOstHCS().getFillOrderNum());
-            this.fillColorOstdot = color;
+            // 120526 never substitute a fallback color silently: a null here means an
+            // upstream position/color lookup failed (e.g. a drag left the triangle).
+            // The old behavior silently defaulted to code hue 0 (user-facing hue 1,
+            // column 1, step 1 = pure yellow), masking the failure. Throw instead.
+            logger.severe("setColor called with null color for DrawObj '" + name + "'");
+            throw new IllegalArgumentException(
+                    "Cannot set null color on DrawObj '" + name + "'");
         }
+        this.fillColorOstdot = color;
         this.strokeColor = this.fillColorOstdot.toAWTColor();
     } // end method setColor
 
