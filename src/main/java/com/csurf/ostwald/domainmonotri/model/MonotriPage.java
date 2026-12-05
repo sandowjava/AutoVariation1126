@@ -8,6 +8,7 @@ import java.awt.*;
 // explicit java.util imports required: java.awt.* wildcard would otherwise resolve List to java.awt.List
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 /**
  * Represents a triangular arrangement of colors for a single hue in the Ostwald color system.
@@ -24,6 +25,8 @@ import java.util.List;
  * 3. Gray-Scale Series: Edge from white to black
  */
 public class MonotriPage {
+    private static final Logger logger = Logger.getLogger(MonotriPage.class.getName());
+
     // Constants defining the triangle structure
     private static final int NUM_OSTDOTS_PLUS_ONE = 79;  // Total colors + 1 for indexing
     private static final int EDGESIZE_PLUS_ONE = 13;     // Triangle edge size + 1
@@ -799,11 +802,11 @@ public class MonotriPage {
     public static int calcFillOrderNumFromWseriesBseries(int someWseries, int someBseries) {
         // check for valid input values
         if (someWseries < 0 || someWseries > 11) {
-            System.out.println("DEBUG: Invalid someWseries: " + someWseries + " (must be 0-11)");
+            logger.warning("Invalid someWseries: " + someWseries + " (must be 0-11); returning -1");
             return -1;
         }
         if (someBseries < 0 || someBseries > 11) {
-            System.out.println("DEBUG: Invalid someBseries: " + someBseries + " (must be 0-11)");
+            logger.warning("Invalid someBseries: " + someBseries + " (must be 0-11); returning -1");
             return -1;
         } //end IF - end tests for valid input
 

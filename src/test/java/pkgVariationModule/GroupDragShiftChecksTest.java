@@ -16,14 +16,24 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Regression tests for the drag-shift triangle-boundary bug fixed 120526.
+ * Regression tests for the drag-shift triangle-boundary fix and the associated
+ * null-color hardening, both added 120526.
  *
  * The Ostwald triangle constraint is {W >= 0, B >= 0, W+B <= 11}; the gray-scale
- * axis IS W+B == 11. TemplatePaletteShift.groupDragShiftChecksOK previously
- * checked each axis independently, so a drag that pushed a position through the
- * hypotenuse passed validation, looked up a non-existent fillOrder (-1), got a
- * null ColorPtOstDot, and DrawObj.setColor(null) silently substituted the pure
- * hue of code hue 0 (user-facing hue 1, column 1, step 1 = pure yellow).
+ * axis IS W+B == 11. TemplatePaletteShift.groupDragShiftChecksOK now enforces
+ * the full constraint: the four per-axis checks plus a group-wide check that
+ * max(W+B) + shiftW + shiftB cannot exceed 11.
+ *
+ * Defensive layers behind that check: shiftOneDrawObj throws
+ * IllegalStateException on a null page lookup (the per-object catch in
+ * recolorByDragShift logs it and leaves that DrawObj unchanged), and
+ * DrawObj.setColor(null) logs SEVERE and throws IllegalArgumentException.
+ *
+ * Historical bug: the checks bounded each axis independently, so a drag that
+ * pushed a position through the hypotenuse passed validation, looked up a
+ * non-existent fillOrder (-1), got a null ColorPtOstDot, and setColor(null)
+ * silently substituted the pure hue of code hue 0 (user-facing hue 1,
+ * column 1, step 1 = pure yellow).
  */
 public class GroupDragShiftChecksTest {
 
