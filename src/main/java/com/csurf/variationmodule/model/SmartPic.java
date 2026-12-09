@@ -55,7 +55,9 @@ public final class SmartPic {
             throw new IllegalArgumentException("smartDrawObjs must not be empty");
         }
         this.smartDrawObjsByShapeNum = Collections.unmodifiableMap(map);
-    }
+    } // end constructor
+
+
 
     /**
      * Returns a validation error message for the given candidate name, or

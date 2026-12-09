@@ -94,11 +94,15 @@ public final class SmartPicFactory {
         AgPrefsDocument doc = loadAgPrefs(agPrefsFile);
         List<DrawObj> drawObjs = template.getAllDrawObjs();
 
+        // NOTE: two paths for creation of SmartPic based on formatVersion of agPrefsFile
         if (doc.formatVersion() == AgPrefsDocument.FORMAT_UUID) {
             return createSmartPicByUuid(template, drawObjs, doc, agPrefsFile, name);
         }
+        // else formatVersion == 1
         return createSmartPicByPosition(template, drawObjs, doc, agPrefsFile, name);
-    }
+    } // end method createSmartPic
+
+
 
     /** v1 path: row N binds to drawObjs.get(N-1) — the positional contract. */
     private SmartPic createSmartPicByPosition(Template template, List<DrawObj> drawObjs,
