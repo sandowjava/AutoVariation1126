@@ -3,6 +3,7 @@ package com.csurf.variationmodule.varyengine.controller;
 // import csurf.cleandesign.ostwald.domainmonotri.model.ColorPtOstDot;
 // import csurf.cleandesign.variationmodule.varyengine.hackhome.PaletteWName;
 // import csurf.cleandesign.variationmodule.varyengine.model.*;
+import com.csurf.variationmodule.varyengine.cooks.CookSpeciesRegistry;
 import com.csurf.variationmodule.varyengine.model.*;
 import com.csurf.ostwald.domainmonotri.model.ColorPtOstDot;
 import com.csurf.templatecore.model.PaletteWName;
@@ -57,27 +58,18 @@ public final class VariationPaletteExtractor {
 
 
     /**
-     * Runs the FrozenShapes cycle: {@code cook(agHuePattern, frozenSet)} then
-     * {@code VariationDriver.run(artGoalSpecList, facts)}. Returns results in
-     * recipe order — index 0 = the bootstrap result (recipe row 1,
-     * display slot 1).
+     * The single funnel (Phase 3): dialog spec + desk bag + RMatrixFacts
+     * in, raw {@link VariationResult}s out. Dispatch resolves the spec's
+     * {@code variationGoalId} to the species cook, performs the boundary
+     * coherence check, and invokes {@code cook} — the
+     * {@link CookSpeciesInputs} bag enters here and <b>terminates at the
+     * dispatcher</b>; it never crosses into the engine. Returns results
+     * in recipe order — index 0 = recipe row 1 (display slot 1).
      */
-    public static List<VariationResult> runCleanCycle(String agHuePattern, int frozenSet, RMatrixFacts RMatrixFacts) {
-        List<ArtisticGoalSpec> artGoalSpecList = new FrozenShapesCategory().cook(agHuePattern, frozenSet);
-        return new VariationDriver().run(artGoalSpecList, RMatrixFacts);
-    } // end method runCleanCycle
-
-
-    /**
-     * Runs the FrozenShapes cycle with an explicit frozen-shape set (the
-     * userSelectFrozen path): {@code cook(agHuePattern, frozenShapes)} then
-     * {@code VariationDriver.run(artGoalSpecList, facts)}. Returns results in
-     * recipe order — index 0 = the bootstrap result (recipe row 1,
-     * display slot 1).
-     */
-    public static List<VariationResult> runCleanCycle(String agHuePattern, Set<Integer> frozenShapes, RMatrixFacts RMatrixFacts) {
-        List<ArtisticGoalSpec> artGoalSpecList = new FrozenShapesCategory().cook(agHuePattern, frozenShapes);
-        return new VariationDriver().run(artGoalSpecList, RMatrixFacts);
+    public static List<VariationResult> runCleanCycle(BroadCategorySpec spec, CookSpeciesInputs cookSpeciesInputs, RMatrixFacts RMatrixFacts) {
+        VariationCycleSpec cycleSpec = new CookDispatcher(CookSpeciesRegistry.standard())
+                .dispatch(spec, cookSpeciesInputs);
+        return new VariationDriver().run(cycleSpec, RMatrixFacts, Inputs.noBase());
     } // end method runCleanCycle
 
 

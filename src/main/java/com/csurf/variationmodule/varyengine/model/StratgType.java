@@ -41,9 +41,12 @@ public enum StratgType {
     // 031 accepts two alternate ways to name the frozen shapes — a FrozenSets
     // table key (frozenSet) or an explicit shape-ID set (frozenShapes). Both
     // optional: "exactly one bound" is enforced by FreezeShapesStratg.execute
-    // and by-construction in FrozenShapesCategory.cook.
+    // and by-construction in FrozenShapesCategory.cook. FREEZE_REFERENCE is
+    // required (D-COOK-11): it names which Inputs member the freeze reads
+    // its reference colors from — the driver checks resolution at
+    // pantry-stock time.
     FREEZE_SHAPES(31, "031", Phase.OVERRIDE,
-            EnumSet.noneOf(StratgParam.class),
+            EnumSet.of(StratgParam.FREEZE_REFERENCE),
             EnumSet.of(StratgParam.FROZEN_SET, StratgParam.FROZEN_SHAPES));
 
     private final int id;

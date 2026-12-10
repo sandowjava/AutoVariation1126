@@ -5,8 +5,10 @@ import com.csurf.variationmodule.varyengine.model.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 
@@ -25,11 +27,17 @@ class EngineTest {
     private final ColorChangeEngine engine = new ColorChangeEngine();
     private final List<ArtisticGoalSpec> recipe = new FrozenShapesCategory().cook(AGHUE_PATTERN, FROZEN_SET);
 
+    /** The QuadraticVariety cycle spec around this test's recipe rows. */
+    private VariationCycleSpec quadraticCycle() {
+        return new VariationCycleSpec(CycleKind.BOOTSTRAP_THEN_FREEZE, recipe,
+                Set.of(InputRole.BASE), Map.of());
+    } // end method quadraticCycle
+
     // ---------- engine: bootstrap run ----------
 
     @Test
     void bootstrapRun_producesCompleteResult_noFrozenShapes() {
-        VariationResult result = engine.execute(recipe.get(0), R_MATRIX_FACTS);
+        VariationResult result = engine.execute(recipe.get(0), R_MATRIX_FACTS, Inputs.noBase());
 
         Assertions.assertEquals(R_MATRIX_FACTS.numShapes(), result.effectiveColors().size());
         Assertions.assertEquals(R_MATRIX_FACTS.numShapes(), result.decidedAG().size());
@@ -62,7 +70,7 @@ class EngineTest {
                         new StratgSpec(StratgType.ASSIGN_AGS)
                                 .bind(StratgParam.CONTROL_LEVEL, 4))));
 
-        VariationResult result = engine.execute(scrambled, R_MATRIX_FACTS);
+        VariationResult result = engine.execute(scrambled, R_MATRIX_FACTS, Inputs.noBase());
         Assertions.assertEquals(R_MATRIX_FACTS.numShapes(), result.effectiveColors().size());
     }
 
@@ -71,15 +79,16 @@ class EngineTest {
         ArtisticGoalSpec open = new ArtisticGoalSpec(java.util.Collections.singletonList(
                 new PartialGoalSpec(PartialGoalType.PG2).addStratgSpec(
                         new StratgSpec(StratgType.ASSIGN_AGS))));   // controlLevel unbound
-        Assertions.assertThrows(IllegalStateException.class, () -> engine.execute(open, R_MATRIX_FACTS));
+        Assertions.assertThrows(IllegalStateException.class,
+                () -> engine.execute(open, R_MATRIX_FACTS, Inputs.noBase()));
     }
 
     // ---------- processed run: shared base + freeze overlay ----------
 
     @Test
     void processedRun_frozenShapesReadBase_decidedLayerIsProvenance() {
-        VariationResult base = engine.execute(recipe.get(0), R_MATRIX_FACTS);
-        VariationResult processed = engine.execute(recipe.get(1), R_MATRIX_FACTS, base);
+        VariationResult base = engine.execute(recipe.get(0), R_MATRIX_FACTS, Inputs.noBase());
+        VariationResult processed = engine.execute(recipe.get(1), R_MATRIX_FACTS, Inputs.withBase(base));
 
         Set<Integer> expectedFrozen = FrozenSets.get(FROZEN_SET);
         Assertions.assertEquals(expectedFrozen, processed.frozenShapes());
@@ -102,7 +111,7 @@ class EngineTest {
 
     @Test
     void driverCycle_runsBootstrapThenElevenProcessed() {
-        List<VariationResult> results = new VariationDriver().run(recipe, R_MATRIX_FACTS);
+        List<VariationResult> results = new VariationDriver().run(quadraticCycle(), R_MATRIX_FACTS, Inputs.noBase());
         Assertions.assertEquals(12, results.size());
 
         VariationResult reference = results.get(0);
@@ -121,7 +130,7 @@ class EngineTest {
 
     @Test
     void driverCycle_rowsProduceDistinctPalettes() {
-        List<VariationResult> results = new VariationDriver().run(recipe, R_MATRIX_FACTS);
+        List<VariationResult> results = new VariationDriver().run(quadraticCycle(), R_MATRIX_FACTS, Inputs.noBase());
         // rows 2–4 differ only in AG level → their decided AG maps must differ somewhere
         boolean differs = false;
         for (int i = 1; i < 4 && !differs; i++) {
@@ -136,18 +145,33 @@ class EngineTest {
 
     @Test
     void driverValidation_bootstrapSignatureAndFreezeRequirement() {
-        // first spec carrying a freeze Stratg → no base exists yet
-        List<ArtisticGoalSpec> badOrder = recipe.subList(1, 4);
+        // row 1 carrying a freeze Stratg → no base exists yet (12 rows: rows 2-11 + a freeze row)
+        List<ArtisticGoalSpec> badOrder = new ArrayList<>(recipe.subList(1, 12));
+        badOrder.add(recipe.get(1));
         Assertions.assertThrows(IllegalArgumentException.class,
-                () -> new VariationDriver().run(badOrder, R_MATRIX_FACTS));
+                () -> new VariationDriver().run(new VariationCycleSpec(
+                        CycleKind.BOOTSTRAP_THEN_FREEZE, badOrder, Set.of(InputRole.BASE), Map.of()),
+                        R_MATRIX_FACTS, Inputs.noBase()));
 
-        // a processed spec without freeze → violates the cycle contract
-        List<ArtisticGoalSpec> twoBootstraps = Arrays.asList(recipe.get(0), recipe.get(0));
+        // a processed row without freeze → violates the kind contract
+        List<ArtisticGoalSpec> missingFreeze = new ArrayList<>(recipe);
+        missingFreeze.set(5, recipe.get(0));   // row 6 carries no 031
         Assertions.assertThrows(IllegalArgumentException.class,
-                () -> new VariationDriver().run(twoBootstraps, R_MATRIX_FACTS));
+                () -> new VariationDriver().run(new VariationCycleSpec(
+                        CycleKind.BOOTSTRAP_THEN_FREEZE, missingFreeze, Set.of(InputRole.BASE), Map.of()),
+                        R_MATRIX_FACTS, Inputs.noBase()));
 
+        // a cycle is always 12 rows — the spec itself refuses anything else
         Assertions.assertThrows(IllegalArgumentException.class,
-                () -> new VariationDriver().run(java.util.Collections.emptyList(), R_MATRIX_FACTS));
+                () -> new VariationCycleSpec(CycleKind.BOOTSTRAP_THEN_FREEZE,
+                        List.of(), Set.of(InputRole.BASE), Map.of()));
+
+        // a required input that is neither stocked nor driver-supplied → stock-time failure
+        Assertions.assertThrows(IllegalStateException.class,
+                () -> new VariationDriver().run(new VariationCycleSpec(
+                        CycleKind.BOOTSTRAP_THEN_FREEZE, recipe,
+                        Set.of(InputRole.BASE, InputRole.TEMPLATE_PALETTE), Map.of()),
+                        R_MATRIX_FACTS, Inputs.noBase()));
     }
 
 } // end class EngineTest

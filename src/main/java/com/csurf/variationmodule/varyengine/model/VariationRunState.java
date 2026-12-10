@@ -13,8 +13,11 @@ import java.util.*;
  *
  * <p>Two construction forms (Option B bootstrap):
  * <ul>
- *   <li>{@link #withBase(int, VariationResult)} — runs 2–12; frozen
- *       shapes read their effective values from the base.</li>
+ *   <li>{@link #withBase(int, ReferenceColoring)} — runs 2–12; frozen
+ *       shapes read their effective values from the reference coloring
+ *       (the member the row's FREEZE_REFERENCE binding names — the
+ *       bootstrap base today, a Template palette for freeze-only
+ *       species).</li>
  *   <li>{@link #noBase(int)} — the bootstrap run (row 1); a frozen
  *       shape's {@code effective*} read is an explicit error — a frozen
  *       flag with no base is illegal.</li>
@@ -27,9 +30,9 @@ import java.util.*;
 public class VariationRunState implements RunState {
 
     private final Map<Integer, ShapeRunState> shapes;   // keyed 1..N
-    private final VariationResult base;                 // null under noBase()
+    private final ReferenceColoring base;               // null under noBase()
 
-    private VariationRunState(int numShapes, VariationResult base) {
+    private VariationRunState(int numShapes, ReferenceColoring base) {
         this.shapes = new LinkedHashMap<>();
         for (int i = 1; i <= numShapes; i++) {
             shapes.put(i, new ShapeRunState());
@@ -37,8 +40,8 @@ public class VariationRunState implements RunState {
         this.base = base;
     } // end private constructor
 
-    /** Run state for processed runs (2–12): base injected, frozen reads legal. */
-    public static VariationRunState withBase(int numShapes, VariationResult base) {
+    /** Run state for processed runs: the freeze reference injected, frozen reads legal. */
+    public static VariationRunState withBase(int numShapes, ReferenceColoring base) {
         Objects.requireNonNull(base, "base");
         return new VariationRunState(numShapes, base);
     } // end method withBase
@@ -61,7 +64,7 @@ public class VariationRunState implements RunState {
         return base != null;
     } // end method hasBase
 
-    public Optional<VariationResult> getBase() {
+    public Optional<ReferenceColoring> getBase() {
         return Optional.ofNullable(base);
     } // end method getBase
 
@@ -203,7 +206,7 @@ public class VariationRunState implements RunState {
                 whichFrozen(), someArtGoalSpec);
     } // end method materialize
 
-    private VariationResult requireBase(int shape) {
+    private ReferenceColoring requireBase(int shape) {
         if (base == null) {
             throw new IllegalStateException(
                     "frozen shape " + shape + " has no base — a frozen flag"

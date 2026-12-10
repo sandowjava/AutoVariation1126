@@ -14,10 +14,14 @@ import com.csurf.variationmodule.model.SmartPic;
 import com.csurf.variationmodule.model.TemplateVariationsResult;
 import com.csurf.variationmodule.varyengine.controller.PalettesThe12Variations;
 import com.csurf.variationmodule.varyengine.controller.VariationPaletteExtractor;
+import com.csurf.variationmodule.varyengine.cooks.FrozenShapesCookQuadraticVariety;
+import com.csurf.variationmodule.varyengine.cooks.InterimCookInputsFactory;
 import com.csurf.variationmodule.varyengine.model.AGHuePatterns;
+import com.csurf.variationmodule.varyengine.model.BroadCategorySpec;
 import com.csurf.variationmodule.varyengine.model.FrozenSets;
 import com.csurf.variationmodule.varyengine.model.RMatrixFacts;
 import com.csurf.variationmodule.varyengine.model.SmartPicRMatrixFacts;
+import com.csurf.variationmodule.varyengine.model.VariationGoal;
 import com.csurf.variationmodule.varyengine.model.VariationResult;
 import com.csurf.variationmodule.view.AGHuePatternSaveDialog;
 import com.csurf.variationmodule.view.SmartPicAGCtrsFrozenSetFrame;
@@ -161,9 +165,13 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
         RMatrixFacts RMatrixFacts = new SmartPicRMatrixFacts(smartPic);
         PalettesThe12Variations palettes;
         try {
-            List<VariationResult> results = frozenShapes != null
-                    ? VariationPaletteExtractor.runCleanCycle(agHuePattern, frozenShapes, RMatrixFacts)
-                    : VariationPaletteExtractor.runCleanCycle(agHuePattern, params.frozenSet(), RMatrixFacts);
+            BroadCategorySpec dialogSpec = frozenShapes != null
+                    ? FrozenShapesCookQuadraticVariety.dialogSpec(agHuePattern, frozenShapes)
+                    : FrozenShapesCookQuadraticVariety.dialogSpec(agHuePattern, params.frozenSet());
+            List<VariationResult> results = VariationPaletteExtractor.runCleanCycle(
+                    dialogSpec,
+                    InterimCookInputsFactory.forSpecies(VariationGoal.FROZEN_SHAPES_QUADRATIC_VARIETY),
+                    RMatrixFacts);
             palettes = new VariationPaletteExtractor().extract12VariationPalettes(results);
         } catch (RuntimeException e) {
             LOG.warning("Variation run failed: " + e);

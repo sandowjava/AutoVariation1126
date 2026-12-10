@@ -4,6 +4,7 @@ import com.csurf.ostwald.domainmonotri.model.ColorPtOstDot;
 import com.csurf.templatecore.model.PaletteWName;
 import com.csurf.variationmodule.varyengine.controller.PalettesThe12Variations;
 import com.csurf.variationmodule.varyengine.controller.VariationPaletteExtractor;
+import com.csurf.variationmodule.varyengine.cooks.FrozenShapesCookQuadraticVariety;
 import com.csurf.variationmodule.varyengine.model.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -62,8 +63,10 @@ class ExtractorTest {
 
     /** The exact controller seam: cook+run, then project results to palettes. */
     private static PalettesThe12Variations extract(int frozenSet) {
-        List<VariationResult> results =
-                VariationPaletteExtractor.runCleanCycle(HUE_SET, frozenSet, R_MATRIX_FACTS);
+        List<VariationResult> results = VariationPaletteExtractor.runCleanCycle(
+                FrozenShapesCookQuadraticVariety.dialogSpec(HUE_SET, frozenSet),
+                CookSpeciesInputs.empty(),
+                R_MATRIX_FACTS);
         return new VariationPaletteExtractor().extract12VariationPalettes(results);
     }
 

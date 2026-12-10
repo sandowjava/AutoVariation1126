@@ -206,6 +206,7 @@ public final class FrozenShapesCategory {
 
         if (row.freeze) {
             StratgSpec freeze = new StratgSpec(StratgType.FREEZE_SHAPES);
+            freeze.bind(StratgParam.FREEZE_REFERENCE, InputRole.BASE);
             if (frozenShapes != null) {
                 freeze.bind(StratgParam.FROZEN_SHAPES, frozenShapes);
             } else {

@@ -48,8 +48,9 @@ class SpecStackTest {
         Assertions.assertTrue(s255.isFullySpecified());
         Assertions.assertEquals(0.055, s255.getDoubleParam(StratgParam.VALUE_RANGE), 0.0001);
 
-        // 031: frozenSet
+        // 031: frozenSet + the required freeze reference (D-COOK-11)
         StratgSpec s031 = new StratgSpec(StratgType.FREEZE_SHAPES)
+                .bind(StratgParam.FREEZE_REFERENCE, InputRole.BASE)
                 .bind(StratgParam.FROZEN_SET, 1);
         Assertions.assertTrue(s031.isFullySpecified());
     }

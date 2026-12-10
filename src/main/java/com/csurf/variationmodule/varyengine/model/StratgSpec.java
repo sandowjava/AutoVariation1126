@@ -145,6 +145,28 @@ public class StratgSpec {
     } // end method getAbstractPatternParam
 
     /**
+     * Binds an {@link InputRole} param (INPUTS_MEMBER kind) — e.g.
+     * {@code FREEZE_REFERENCE}, naming which per-cycle {@code Inputs}
+     * member the stratg reads. Enum constants are immutable, so the
+     * bound-value immutability contract holds. Returns this for chaining.
+     */
+    public StratgSpec bind(StratgParam param, InputRole value) {
+        checkDeclared(param);
+        if (param.getKind() != ParamKind.INPUTS_MEMBER) {
+            throw new IllegalArgumentException(
+                    param.getExternalName() + " is a " + param.getKind()
+                            + " param on " + stratgType.getExternalId());
+        } // end IF
+        boundParams.put(param, Objects.requireNonNull(value, param.getExternalName()));
+        return this;
+    } // end method bind
+
+    /** Reads a bound INPUTS_MEMBER param. */
+    public InputRole getInputRoleParam(StratgParam param) {
+        return (InputRole) requireBound(param);
+    } // end method getInputRoleParam
+
+    /**
      * Deep-enough copy for cooking: bound param values are immutable
      * (Numbers, Strings, and {@code Set.copyOf} shape sets), so a new map
      * over the same values is a safe copy.

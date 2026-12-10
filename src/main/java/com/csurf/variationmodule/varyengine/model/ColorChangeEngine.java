@@ -29,28 +29,43 @@ import java.util.Objects;
 public final class ColorChangeEngine {
 
     /**
-     * Bootstrap run — row 1: no shared base exists yet. Frozen-flag
-     * writes without a base would fail at read time; the bootstrap
-     * artGoalSpec writes no flags.
+     * The single engine entry point (baseline D2): executes one
+     * {@link ArtisticGoalSpec} on a fresh {@link VariationRunState} and
+     * materializes a {@link VariationResult}.
+     *
+     * <p>The run state's freeze reference is resolved from the row spec
+     * itself: the 031 spec's required {@code FREEZE_REFERENCE} binding
+     * names an {@link InputRole} whose member must be stocked in
+     * {@code inputs} (D-COOK-11 — the driver's pantry-stock check makes
+     * this a stock-time failure, but the engine still fails loudly on a
+     * missing member rather than run silently wrong). A row with no 031
+     * spec runs on {@code noBase()} state (e.g. the bootstrap row).
      */
-    public VariationResult execute(ArtisticGoalSpec someArtGoalSpec, RMatrixFacts RMatrixFacts) {
+    public VariationResult execute(ArtisticGoalSpec someArtGoalSpec, RMatrixFacts RMatrixFacts, Inputs inputs) {
         Objects.requireNonNull(someArtGoalSpec, "someArtGoalSpec");
         Objects.requireNonNull(RMatrixFacts, "facts");
-        return run(someArtGoalSpec, RMatrixFacts, VariationRunState.noBase(RMatrixFacts.numShapes()), Inputs.noBase());
+        Objects.requireNonNull(inputs, "inputs");
+        return run(someArtGoalSpec, RMatrixFacts, resolveState(someArtGoalSpec, RMatrixFacts, inputs), inputs);
     } // end method execute
 
     /**
-     * Processed run — rows 2–12: the shared read-only base (the
-     * bootstrap result) is injected; freeze-flagged shapes' effective
-     * values resolve to it.
+     * The run state for a row: {@code withBase} on the freeze reference
+     * when the row carries an 031 spec, {@code noBase} otherwise.
      */
-    public VariationResult execute(ArtisticGoalSpec someArtGoalSpec, RMatrixFacts RMatrixFacts, VariationResult base) {
-        Objects.requireNonNull(someArtGoalSpec, "someArtGoalSpec");
-        Objects.requireNonNull(RMatrixFacts, "facts");
-        Objects.requireNonNull(base, "base");
-        return run(someArtGoalSpec, RMatrixFacts,
-                VariationRunState.withBase(RMatrixFacts.numShapes(), base), Inputs.withBase(base));
-    } // end method execute
+    private VariationRunState resolveState(ArtisticGoalSpec rowSpec, RMatrixFacts RMatrixFacts, Inputs inputs) {
+        StratgSpec freeze = rowSpec.flattenStratgSpecs().stream()
+                .filter(s -> s.getStratgType() == StratgType.FREEZE_SHAPES)
+                .findFirst()
+                .orElse(null);
+        if (freeze == null) {
+            return VariationRunState.noBase(RMatrixFacts.numShapes());
+        } // end IF
+        InputRole referenceRole = freeze.getInputRoleParam(StratgParam.FREEZE_REFERENCE);
+        return VariationRunState.withBase(RMatrixFacts.numShapes(),
+                inputs.coloring(referenceRole).orElseThrow(() -> new IllegalStateException(
+                        "row's FREEZE_REFERENCE names " + referenceRole
+                                + " but that member is not stocked in the Inputs pantry")));
+    } // end method resolveState
 
     private VariationResult run(ArtisticGoalSpec someArtGoalSpec, RMatrixFacts RMatrixFacts,
                                 VariationRunState state, Inputs inputs) {

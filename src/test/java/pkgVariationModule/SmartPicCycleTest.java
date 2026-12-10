@@ -11,6 +11,7 @@ import com.csurf.variationmodule.model.SmartPic;
 import com.csurf.variationmodule.model.SmartPicFactory;
 import com.csurf.variationmodule.varyengine.controller.PalettesThe12Variations;
 import com.csurf.variationmodule.varyengine.controller.VariationPaletteExtractor;
+import com.csurf.variationmodule.varyengine.cooks.FrozenShapesCookQuadraticVariety;
 import com.csurf.variationmodule.varyengine.model.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -119,16 +120,20 @@ class SmartPicCycleTest {
     private static List<Template> buildVariationTemplates(int frozenSet) {
         TemplateStorage storage = new TemplateStorage(new ApplicationMediator());
         RMatrixFacts RMatrixFacts = loadSmartPicFacts(storage);
-        List<VariationResult> results =
-                VariationPaletteExtractor.runCleanCycle(HUE_SET, frozenSet, RMatrixFacts);
+        List<VariationResult> results = VariationPaletteExtractor.runCleanCycle(
+                FrozenShapesCookQuadraticVariety.dialogSpec(HUE_SET, frozenSet),
+                CookSpeciesInputs.empty(),
+                RMatrixFacts);
         return applyResultsToFreshCopies(storage, results);
     }
 
     private static List<Template> buildVariationTemplates(Set<Integer> frozenShapes) {
         TemplateStorage storage = new TemplateStorage(new ApplicationMediator());
         RMatrixFacts RMatrixFacts = loadSmartPicFacts(storage);
-        List<VariationResult> results =
-                VariationPaletteExtractor.runCleanCycle(HUE_SET, frozenShapes, RMatrixFacts);
+        List<VariationResult> results = VariationPaletteExtractor.runCleanCycle(
+                FrozenShapesCookQuadraticVariety.dialogSpec(HUE_SET, frozenShapes),
+                CookSpeciesInputs.empty(),
+                RMatrixFacts);
         return applyResultsToFreshCopies(storage, results);
     }
 

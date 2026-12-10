@@ -14,6 +14,8 @@ public enum StratgParam {
     AGHUE_PATTERN("agHuePattern", ParamKind.NAMED_KEY),
     FROZEN_SET("frozenSet", ParamKind.TABLE_KEY),
     FROZEN_SHAPES("frozenShapes", ParamKind.SHAPE_SET),
+    /** Which Inputs member supplies the frozen drawObjs' reference colors (an {@link InputRole}). */
+    FREEZE_REFERENCE("freezeReference", ParamKind.INPUTS_MEMBER),
     VALUE_RANGE("valueRange", ParamKind.DOUBLE),
     ABSTRACT_PATTERN("abstractPattern", ParamKind.AG_ABSTRACT_PATTERN),
     /** AG1's placement: a USER-FACING hueNum, 1-36 (the AGAbstractPattern's own offsets are code-facing). */

@@ -155,7 +155,9 @@ class NestedExecutionTest {
         VariationRunState live = VariationRunState.noBase(R_MATRIX_FACTS.numShapes());
         DefaultNestedRunner runner = DefaultNestedRunner.boundTo(R_MATRIX_FACTS, live, Inputs.noBase());
 
-        StratgSpec freezeSpec = spec(StratgType.FREEZE_SHAPES).bind(StratgParam.FROZEN_SET, 0);
+        StratgSpec freezeSpec = spec(StratgType.FREEZE_SHAPES)
+                .bind(StratgParam.FREEZE_REFERENCE, InputRole.BASE)
+                .bind(StratgParam.FROZEN_SET, 0);
         IllegalStateException thrown = Assertions.assertThrows(IllegalStateException.class,
                 () -> runner.run(freezeSpec, Seed.blank()));
         Assertions.assertEquals(RecordingRunState.FLAG_WRITE_ERROR, thrown.getMessage());

@@ -25,7 +25,7 @@ import java.util.*;
  * A {@code VariationResult} can become the next cycle's base without
  * cloning — it is already immutable.
  */
-public final class VariationResult {
+public final class VariationResult implements ReferenceColoring {
 
     private final Map<Integer, ColorPtOstDot> effectiveColors;
     private final Map<Integer, Integer> decidedAG;

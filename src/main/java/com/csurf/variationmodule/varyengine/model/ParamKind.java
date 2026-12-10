@@ -17,5 +17,10 @@ public enum ParamKind {
     /** An immutable set of 1-based shape IDs (e.g., a user-selected frozen set). */
     SHAPE_SET,
     /** An immutable {@link AGAbstractPattern}, bound by value (it has no name or catalog key). */
-    AG_ABSTRACT_PATTERN
+    AG_ABSTRACT_PATTERN,
+    /**
+     * Names a member of the per-cycle {@code Inputs} bag — the bound value is
+     * an {@link InputRole} enum constant (D-COOK-11).
+     */
+    INPUTS_MEMBER
 } // end enum ParamKind
