@@ -144,9 +144,11 @@ fixtures must still pass through the generalized path.
 2. **`FrozenShapesCookTuneUp`** — exercises spec identities, `TEMPLATE_PALETTE`
    member, `INDEPENDENT_FREEZE`, dialog-time analyzer classes
    (`HuepatternAnalyzer`, `AnchorPatternLevel`, `HuePattern` — new code).
-   **Gates:** O4 (param kind naming Inputs members — 031's spec names
-   `TEMPLATE_PALETTE`), O6 (whether the analyzer reads the `RelationMatrix`),
-   O5 residual (analyzer result binding form — name vs decomposed pair).
+   All gates resolved: O4 = `INPUTS_MEMBER` param kind, bound value = role
+   enum constant (031 binds `FREEZE_REFERENCE`); O5 = analyzer delivers the
+   `(AGAbstractPattern, AG1 hueNum)` pair on the spec, cook derives the
+   dialog AGHuePattern; O6 = `RELATION_MATRIX` required (bag member =
+   RelationMatrix in effect at dialog end).
 3. **Two-palette species** (`HopskotchPalettesCook`) — exercises multiple
    row-run input members.
 4. **Produced-colorings Explore species** — validates `producedColorings`
@@ -172,7 +174,9 @@ decoupled — the variation pipeline must not block on it.
 ## 5. Type/signature inventory
 
 **New types:**
-- `InputRole` (name TBD — O7) — shared role vocabulary.
+- `InputRole` — enum in `varyengine.model`, shared role vocabulary
+  (`BASE`, `TEMPLATE_PALETTE`, `TEMPLATE_PALETTE_A`/`_B`,
+  `RELATION_MATRIX`, …).
 - `VariationGoal` — enum, constants carry declared cook-input role sets +
   `externalId`.
 - `VariationGoalCook` — interface, `cook(spec, cookSpeciesInputs)`.
@@ -182,6 +186,9 @@ decoupled — the variation pipeline must not block on it.
 - Catalog + entry (`EnumMap<VariationGoal, Entry>`).
 - Cook dispatcher (boundary check + invocation).
 - Reference-coloring contract (name deferred) + Template-palette adapter.
+- `PaletteArray` — ordered read-only composite member for Explore palette
+  arrays (implements the umbrella member interface; needed by the first
+  array-producing species, not before).
 - Analyzer classes for TuneUp (dialog time; analysis internals out of scope
   here).
 
@@ -192,6 +199,9 @@ decoupled — the variation pipeline must not block on it.
 - `VariationDriver` — kind dispatch, fill rules, verification.
 - `VariationPaletteExtractor.runCleanCycle` — single entry path with the bag.
 - `BroadCategorySpec` — `variationGoalId`; identities/values only.
+- `ParamKind` — new `INPUTS_MEMBER` constant; bound value = role enum.
+- `FREEZE_SHAPES` (031) — declares the new required param
+  `FREEZE_REFERENCE` (`INPUTS_MEMBER` kind); existing cooks must bind it.
 - Species cook classes (renamed/new).
 
 ## 6. Testing strategy per seam
@@ -210,13 +220,22 @@ decoupled — the variation pipeline must not block on it.
 
 ## 7. Gates and deferred items
 
-- **O3** palette array representation — gates the first Explore species.
-- **O4** param kind naming `Inputs` members on `StratgSpec`s — gates TuneUp
-  (D3 mechanism generalized).
-- **O5** analyzer result binding form — gates TuneUp cook internals.
-- **O6** `RelationMatrix` as required TuneUp cook-input — gates TuneUp's
-  declared role set.
-- **O7** role type name/location — decide at Phase 0 write time.
+- **O1 — RESOLVED:** `producedColorings` = `Map<InputRole,
+  ReferenceColoring>` — role-keyed, by value, first-class; scalar-vs-list
+  value shape deferred to O3.
+- **O3 — RESOLVED:** palette arrays ride as one list-typed member —
+  `PaletteArray` composite (ordered, read-only) implementing the umbrella
+  member interface; convention rule: distinguished-purpose members →
+  separate roles, homogeneous ordered collections → one list member.
+- **O4 — RESOLVED:** `INPUTS_MEMBER` param kind; bound value = role enum
+  constant; required on `FREEZE_SHAPES`; driver checks resolution at
+  pantry-stock time.
+- **O5 — RESOLVED:** analyzer delivers the pair on the spec; cook derives
+  the dialog AGHuePattern via the rotation helper.
+- **O6 — RESOLVED:** `RelationMatrix` IS a required TuneUp cook-input role
+  (analyzer reads it by design intent; member = RelationMatrix in effect at
+  dialog end).
+- **O7 — RESOLVED:** `enum InputRole` in `varyengine.model`.
 - Reference-coloring interface name — deferred (vocabulary decision only).
 - Per-member-type names for input color-schematics — deferred.
 

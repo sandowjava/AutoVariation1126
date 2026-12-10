@@ -200,9 +200,9 @@ unchecked boundary in the declare-then-verify chain.
 - **Driver:** verifies kind; fresh-loads Template palette; runs rows.
 - **Row run:** bound params + `TEMPLATE_PALETTE` member + `RMatrixFacts`.
 
-Result: machinery holds end-to-end; residuals are species-level (O5, O6).
-`producedColorings` and palette arrays unexercised by TuneUp — deferred to an
-Explore example.
+Result: machinery holds end-to-end; residuals are species-level (O5 — O6
+resolved below). `producedColorings` and palette arrays unexercised by TuneUp —
+deferred to an Explore example.
 
 ## 10. Consequences for the baseline
 
@@ -241,16 +241,84 @@ Explore example.
 - **D-COOK-9 (Dec 8):** Terminology per §2 (`CookSpeciesInputs`, row-run
   inputs, input color-schematic, row recipe ingredient, "input role" rejected,
   "facts" prohibited).
+- **D-COOK-10 (Dec 9):** `RELATION_MATRIX` is a **required** cook-input role
+  for `FrozenShapesCookTuneUp`, supplied by `SmartPicContext`'s current
+  `RelationMatrix`. The declared role set covers desk-side consumers in the
+  **whole dialog→cook path** — including dialog-time producers such as the
+  `HuepatternAnalyzer` (which takes a `RelationMatrix` input by design intent
+  to guide best-fit AGHuePattern selection) — not only `cook()` reads.
+  Materialization timing: the bag member must reflect the RelationMatrix in
+  effect at **dialog end** (a tailored RelationMatrix may be generated
+  mid-dialog), so the bag is filled at dialog completion / cook dispatch.
+- **D-COOK-11 (Dec 9):** New `ParamKind` constant **`INPUTS_MEMBER`** —
+  names a member of the per-cycle `Inputs` bag. Bound value = a
+  role-vocabulary enum constant (not a free String): the same enum serves
+  `requiredInputs`, `producedColorings` keys, `CookSpeciesInputs` keys, and
+  the bound param value (D-COOK-4 payoff). One general kind for any stratg
+  that reads a row-run input; scalar — multiple members = multiple params.
+  Declared required on `FREEZE_SHAPES` (031); resolution checked by the
+  driver at pantry-stock time (binding ∈ `requiredInputs` and stocked).
+  Answers baseline Q4: general role-name kind accepted over fixed-per-stratg.
+  The 031 param name is **`FREEZE_REFERENCE`** (accepted Dec 9).
+- **D-COOK-12 (Dec 9):** Analyzer result binding form = **the pair**. The
+  `HuepatternAnalyzer` delivers `(AGAbstractPattern, AG1 hueNum)`; the pair
+  rides `BroadCategorySpec` (pure data); the cook derives the dialog
+  AGHuePattern via the shared rotation helper and binds the same pair into
+  every row's 594 `StratgSpec` (cycle-shared, unchanged). "Best-fit" and
+  "dialog" AGHuePatterns are one derivation — equal by construction, not by
+  comparison. Rejected: name/handle (revives retired registration machinery,
+  not self-describing); `AGHuePattern` object in `CookSpeciesInputs`
+  (redundant — the pair must reach the spec anyway). User note: a
+  non-pair-expressible analyzer output is considered theoretically
+  impossible; the object-channel niche is recorded but likely moot — left
+  unresolved and out of scope.
+- **D-COOK-13 (Dec 9):** Role vocabulary type = **`enum InputRole`**, in
+  `com.csurf.variationmodule.varyengine.model` (beside `Inputs`,
+  `ParamKind`, `StratgParam`, `VariationCycleSpec` — engine contract layer).
+  Initial constants: `BASE`, `TEMPLATE_PALETTE`, `TEMPLATE_PALETTE_A`,
+  `TEMPLATE_PALETTE_B`, `RELATION_MATRIX`, … (grows with species). Key type,
+  not member-type umbrella — distinct from the rejected "input role" sense
+  (the member-type umbrella remains "input color-schematic"). Optional
+  `externalId` and member-kind metadata deferred.
+- **D-COOK-14 (Dec 9):** `producedColorings` = **`Map<InputRole,
+  ReferenceColoring>`** — role-keyed, by value, first-class. By value is
+  forced, not preferred: manufactured colorings are the one fill source the
+  driver cannot re-derive (no file to load, no in-cycle result). The map
+  declares (keys ⊆ `requiredInputs` → coverage check) and carries (values
+  folded into the pantry) — a manufactured member is indistinguishable from
+  a loaded one at row-run time, which is what `INPUTS_MEMBER` bindings
+  need. By-value placement is legitimate on `VariationCycleSpec` (runtime
+  cook→driver handoff), not a spec-purity violation. Scalar-vs-list value
+  shape deferred to O3.
+- **D-COOK-15 (Dec 9):** Palette arrays ride as **one list-typed member** —
+  a `PaletteArray` composite (ordered, read-only) implementing the umbrella
+  member interface (the "input color-schematic" contract — NOT
+  `ReferenceColoring`; an array isn't a coloring). The pantry stays
+  `Map<InputRole, <member contract>>` — uniform typing preserved; one role
+  (e.g. `PALETTE_ARRAY`, name TBD) in `requiredInputs`/`producedColorings`.
+  Rationale: the array is conceptually one entity; its internal semantics
+  are species-defined and the cook's job (Explore has no family contract).
+  **Convention rule:** distinguished-purpose members → separate roles
+  (e.g. `TEMPLATE_PALETTE_A`/`_B`); homogeneous ordered collection where
+  position distinguishes elements → one list member. Accepted residual
+  costs: weaker fail-fast granularity (length/element errors surface in the
+  cook/stratg, not at stock-check) and element semantics invisible to the
+  boundary check — inherent to Explore's no-contract stance.
 - **D-CTX-4 (cross-ref):** `SmartPicContext` = materializer of cook inputs.
 
 ## 12. Open questions
 
-- **O1:** `producedColorings` final shape — recommended role-keyed map of
-  reference colorings by value; confirm at implementation.
-- **O3:** Palette array representation for Explore (ordered member names vs
-  list-typed member).
-- **O4:** Param kind for naming `Inputs` members on `StratgSpec`s (Q4
-  generalized).
-- **O5:** Analyzer result binding form (name vs decomposed pair).
-- **O6:** Whether `RelationMatrix` is a required cook-input role for TuneUp.
-- **O7:** Role type name/location (working name `InputRole`).
+- **O1 — RESOLVED (Dec 9):** `Map<InputRole, ReferenceColoring>` —
+  role-keyed, by value, first-class (see D-COOK-14). Scalar-vs-list value
+  shape is O3.
+- **O3 — RESOLVED (Dec 9):** one list-typed member — `PaletteArray`
+  composite implementing the umbrella member interface; convention rule
+  roles-vs-list recorded (see D-COOK-15).
+- **O4 — RESOLVED (Dec 9):** `INPUTS_MEMBER` param kind, bound value =
+  role-vocabulary enum constant (see D-COOK-11).
+- **O5 — RESOLVED (Dec 9):** pair rides the spec; cook derives the dialog
+  AGHuePattern (see D-COOK-12).
+- **O6 — RESOLVED (Dec 9):** `RelationMatrix` IS a required cook-input role
+  for TuneUp (see D-COOK-10); the analyzer reads it by design intent.
+- **O7 — RESOLVED (Dec 9):** `enum InputRole` in `varyengine.model` (see
+  D-COOK-13).
