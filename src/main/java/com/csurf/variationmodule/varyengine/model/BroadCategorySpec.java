@@ -2,7 +2,9 @@ package com.csurf.variationmodule.varyengine.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 
@@ -17,6 +19,7 @@ public class BroadCategorySpec {
 
     private final BroadCategoryType categoryType;
     private final List<PartialGoalSpec> partialGoalSpecs = new ArrayList<>();
+    private final Map<InputRole, String> inputIdentities = new EnumMap<>(InputRole.class);
     private VariationGoal variationGoalId;   // null until the dialog sets the selected species
 
     public BroadCategorySpec(BroadCategoryType categoryType) {
@@ -41,6 +44,23 @@ public class BroadCategorySpec {
         this.variationGoalId = variationGoalId;
         return this;
     } // end method setVariationGoalId
+
+    /**
+     * Binds a loadable identity to an {@link InputRole} — the "spec
+     * identity → fresh file load" fill rule: the boundary loader resolves
+     * each bound identity into a pantry member at cycle start (e.g.
+     * {@code TEMPLATE_PALETTE → "templateName"}). Returns this for chaining.
+     */
+    public BroadCategorySpec bindInputIdentity(InputRole role, String identity) {
+        inputIdentities.put(Objects.requireNonNull(role, "role"),
+                Objects.requireNonNull(identity, "identity for " + role));
+        return this;
+    } // end method bindInputIdentity
+
+    /** The role → loadable-identity map — unmodifiable. */
+    public Map<InputRole, String> getInputIdentities() {
+        return Collections.unmodifiableMap(inputIdentities);
+    } // end method getInputIdentities
 
     /** Unmodifiable view; order is authoring order. */
     public List<PartialGoalSpec> getPartialGoalSpecs() {
@@ -69,6 +89,7 @@ public class BroadCategorySpec {
     public BroadCategorySpec copyForCooking() {
         BroadCategorySpec copy = new BroadCategorySpec(categoryType);
         copy.variationGoalId = this.variationGoalId;
+        copy.inputIdentities.putAll(this.inputIdentities);
         for (PartialGoalSpec goal : partialGoalSpecs) {
             copy.partialGoalSpecs.add(goal.copyForCooking());
         } // end FOR
@@ -86,12 +107,13 @@ public class BroadCategorySpec {
         BroadCategorySpec other = (BroadCategorySpec) o;
         return categoryType == other.categoryType
                 && variationGoalId == other.variationGoalId
+                && inputIdentities.equals(other.inputIdentities)
                 && partialGoalSpecs.equals(other.partialGoalSpecs);
     } // end method equals
 
     @Override
     public int hashCode() {
-        return Objects.hash(categoryType, variationGoalId, partialGoalSpecs);
+        return Objects.hash(categoryType, variationGoalId, inputIdentities, partialGoalSpecs);
     } // end method hashCode
 
     @Override

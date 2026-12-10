@@ -69,7 +69,8 @@ public final class VariationPaletteExtractor {
     public static List<VariationResult> runCleanCycle(BroadCategorySpec spec, CookSpeciesInputs cookSpeciesInputs, RMatrixFacts RMatrixFacts) {
         VariationCycleSpec cycleSpec = new CookDispatcher(CookSpeciesRegistry.standard())
                 .dispatch(spec, cookSpeciesInputs);
-        return new VariationDriver().run(cycleSpec, RMatrixFacts, Inputs.noBase());
+        Inputs boundaryStocked = new BoundaryInputsLoader().stock(spec);   // fill rule 1
+        return new VariationDriver().run(cycleSpec, RMatrixFacts, boundaryStocked);
     } // end method runCleanCycle
 
 

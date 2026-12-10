@@ -24,6 +24,11 @@ public final class CookSpeciesRegistry {
                 "FrozenShapes — Quadratic Variety",
                 "FrozenShapes",
                 new FrozenShapesCookQuadraticVariety()));
+        catalog.register(new VariationGoalCatalog.Entry(
+                VariationGoal.FROZEN_SHAPES_TUNEUP,
+                "FrozenShapes — TuneUp",
+                "FrozenShapes",
+                new FrozenShapesCookTuneUp()));
         return catalog;
     } // end method standard
 
