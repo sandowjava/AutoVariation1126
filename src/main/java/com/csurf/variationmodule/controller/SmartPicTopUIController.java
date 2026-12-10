@@ -11,11 +11,12 @@ import com.csurf.templatecore.storage.TemplateStorageException;
 import com.csurf.templatecore.storage.config.StorageConfig;
 import com.csurf.templatecore.view.TemplateWorkFrame;
 import com.csurf.variationmodule.model.SmartPic;
+import com.csurf.variationmodule.model.SmartPicContext;
 import com.csurf.variationmodule.model.TemplateVariationsResult;
 import com.csurf.variationmodule.varyengine.controller.PalettesThe12Variations;
 import com.csurf.variationmodule.varyengine.controller.VariationPaletteExtractor;
+import com.csurf.variationmodule.varyengine.cooks.CookInputsMaterializer;
 import com.csurf.variationmodule.varyengine.cooks.FrozenShapesCookQuadraticVariety;
-import com.csurf.variationmodule.varyengine.cooks.InterimCookInputsFactory;
 import com.csurf.variationmodule.varyengine.model.AGHuePatterns;
 import com.csurf.variationmodule.varyengine.model.BroadCategorySpec;
 import com.csurf.variationmodule.varyengine.model.FrozenSets;
@@ -43,8 +44,9 @@ import java.util.UUID;
 import java.util.logging.Logger;
 
 /**
- * Session controller for one SmartPic usage session: owns the SmartPic
- * instance, its Template context, and all usage actions behind
+ * Session controller for one SmartPic usage session: owns the
+ * {@link SmartPicContext} — the SmartPic ↔ currentTemplate pairing and
+ * the session's usage state — and all usage actions behind
  * {@link SmartPicTopUIFrame}.
  *
  * <p>Spawned by {@link CreateSmartPicController#createSmartPic()} at the
@@ -53,8 +55,8 @@ import java.util.logging.Logger;
  * creator, and closing the CreateSmartPicFrame does not affect this
  * session. Multiple usage sessions may be open simultaneously.
  *
- * <p>The session pins its own {@link #chosenTemplate} object — a later
- * Template re-selection in the creation window cannot disturb it.
+ * <p>The session pins its own currentTemplate object (in the context) —
+ * a later Template re-selection in the creation window cannot disturb it.
  */
 public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
 
@@ -66,8 +68,8 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
 
     /**
      * frozenSet sentinel meaning "the run used the user-selected set":
-     * {@link RunParams} and {@link #lastFrozenSet} carry it whenever
-     * {@link #userFrozenShapes} is the frozen-set key (exactly-one-of,
+     * {@link RunParams} and the context's lastFrozenSet carry it whenever
+     * the user-selected set is the frozen-set key (exactly-one-of,
      * mirroring the engine's frozenSet/frozenShapes XOR).
      */
     private static final int USER_FROZEN = -1;
@@ -95,21 +97,20 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
     private final TemplateStorage storage;
     private final SmartPicTopUIFrame frame;
 
-    private final SmartPic smartPic;
-    private final Template chosenTemplate;
-    private final File chosenTemplateFile;
-
-    /** Parameters of the last variation run (or the dialog defaults). */
-    private String lastAgHuePattern = DEFAULT_AGHUE_PATTERN;
-    private int lastFrozenSet = DEFAULT_FROZEN_SET;   // USER_FROZEN when the last run used the user set
+    /**
+     * The reified session composition (D-CTX): SmartPic ↔ currentTemplate
+     * pairing, RelationMatrix in effect, frozen selection, and last-run
+     * parameters. Also the materializer's supplier of cook inputs.
+     */
+    private final SmartPicContext context;
 
     /**
-     * The user-selected frozen shape set for this SmartPic — 1-based
-     * shape IDs, session-only (userSelectFrozen feature, Phase B plumbing).
-     * Shape IDs are SmartPic-relative; the set lives and dies with this
-     * usage session.
+     * The selected species for the next run — a varyengine-typed value,
+     * so it stays on the controller (the package direction forbids
+     * variationmodule.model → varyengine). The species chooser sets it;
+     * defaults to the one species with a working dialog today.
      */
-    private Set<Integer> userFrozenShapes;
+    private VariationGoal variationGoalId = VariationGoal.FROZEN_SHAPES_QUADRATIC_VARIETY;
 
     /**
      * Creates the usage session and its SmartPicTopUIFrame (not yet shown —
@@ -124,9 +125,9 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
                                    File chosenTemplateFile, ApplicationMediator mediator) {
         this.mediator = mediator;
         this.storage = new TemplateStorage(mediator);
-        this.smartPic = smartPic;
-        this.chosenTemplate = chosenTemplate;
-        this.chosenTemplateFile = chosenTemplateFile;
+        this.context = new SmartPicContext(smartPic, chosenTemplate, chosenTemplateFile);
+        context.setLastAgHuePattern(DEFAULT_AGHUE_PATTERN);
+        context.setLastFrozenSet(DEFAULT_FROZEN_SET);
         if (!OPEN_SESSIONS.tryRegister(smartPic.name(), this)) {
             // Defensive: the creation controller pre-checks isNameInUse, so
             // reaching this means a racing or unmanaged duplicate name.
@@ -159,18 +160,16 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
         }
         String agHuePattern = params.agHuePattern();
         Set<Integer> frozenShapes = params.frozenShapes();
-        lastAgHuePattern = agHuePattern;
-        lastFrozenSet = frozenShapes != null ? USER_FROZEN : params.frozenSet();
+        context.setLastAgHuePattern(agHuePattern);
+        context.setLastFrozenSet(frozenShapes != null ? USER_FROZEN : params.frozenSet());
 
-        RMatrixFacts RMatrixFacts = new SmartPicRMatrixFacts(smartPic);
+        RMatrixFacts RMatrixFacts = new SmartPicRMatrixFacts(context.smartPic());
         PalettesThe12Variations palettes;
         try {
-            BroadCategorySpec dialogSpec = frozenShapes != null
-                    ? FrozenShapesCookQuadraticVariety.dialogSpec(agHuePattern, frozenShapes)
-                    : FrozenShapesCookQuadraticVariety.dialogSpec(agHuePattern, params.frozenSet());
+            BroadCategorySpec dialogSpec = dialogSpecFor(variationGoalId, params);
             List<VariationResult> results = VariationPaletteExtractor.runCleanCycle(
                     dialogSpec,
-                    InterimCookInputsFactory.forSpecies(VariationGoal.FROZEN_SHAPES_QUADRATIC_VARIETY),
+                    new CookInputsMaterializer(context).forSpecies(variationGoalId),
                     RMatrixFacts);
             palettes = new VariationPaletteExtractor().extract12VariationPalettes(results);
         } catch (RuntimeException e) {
@@ -179,7 +178,7 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
             return;
         }
 
-        String templateName = stripJsonExtension(chosenTemplateFile.getName());
+        String templateName = context.currentTemplateIdentity();
         List<Template> variationTemplates;
         try {
             variationTemplates = loadPaletteColoredTemplates(templateName, palettes);
@@ -189,7 +188,7 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
             return;
         }
 
-        String displayName = chosenTemplate.getTheTemplateName();
+        String displayName = context.currentTemplate().getTheTemplateName();
         if (displayName == null || displayName.isEmpty()) {
             displayName = templateName;
         }
@@ -218,12 +217,12 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
 
     @Override
     public void showTemplateDrawObjList() {
-        String displayName = chosenTemplate.getTheTemplateName();
+        String displayName = context.currentTemplate().getTheTemplateName();
         if (displayName == null || displayName.isEmpty()) {
-            displayName = stripJsonExtension(chosenTemplateFile.getName());
+            displayName = context.currentTemplateIdentity();
         }
         TemplateDrawObjListFrame listFrame = new TemplateDrawObjListFrame(
-                displayName, chosenTemplate.getAllDrawObjs());
+                displayName, context.currentTemplate().getAllDrawObjs());
         listFrame.setLocation(frame.getX() + frame.getWidth() + 10, frame.getY());
         listFrame.setVisible(true);
     }
@@ -236,7 +235,7 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
      */
     @Override
     public void showUserSelectFrozenFrame() {
-        String templateName = stripJsonExtension(chosenTemplateFile.getName());
+        String templateName = context.currentTemplateIdentity();
         Template copy;
         try {
             copy = storage.loadTemplate(templateName);
@@ -247,7 +246,7 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
         }
         TemplateWorkFrame selectionWorkFrame = new TemplateWorkFrame(mediator, copy); // self-shows
         UserSelectFrozenFrame selectFrame =
-                new UserSelectFrozenFrame(this, smartPic, selectionWorkFrame);
+                new UserSelectFrozenFrame(this, context.smartPic(), selectionWorkFrame);
         selectFrame.setLocation(frame.getX() + frame.getWidth() + 10,
                 frame.getY() + frame.getHeight() + 10);
         selectFrame.setVisible(true);
@@ -286,7 +285,8 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
     @Override
     public void showHueAnchorsFrozen() {
         SmartPicAGCtrsFrozenSetFrame infoFrame = new SmartPicAGCtrsFrozenSetFrame(
-                smartPic, lastAgHuePattern, lastFrozenSet, userFrozenShapes);
+                context.smartPic(), context.getLastAgHuePattern(),
+                context.getLastFrozenSet(), context.getUserFrozenShapes());
         infoFrame.setLocation(frame.getX() + frame.getWidth() + 10, frame.getY());
         infoFrame.setVisible(true);
     }
@@ -347,8 +347,8 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
         for (int i = 0; i < FrozenSets.FROZEN_SET_COUNT; i++) {
             frozenSetOptions.add(i);
         } // end FOR
-        if (userFrozenShapes != null) {
-            frozenSetOptions.add(userSetLabel(userFrozenShapes.size())); // seventh entry
+        if (context.getUserFrozenShapes() != null) {
+            frozenSetOptions.add(userSetLabel(context.getUserFrozenShapes().size())); // seventh entry
         } // end IF
         JComboBox<Object> frozenSetBox = new JComboBox<>(frozenSetOptions.toArray());
         frozenSetBox.setSelectedIndex(DEFAULT_FROZEN_SET);
@@ -357,7 +357,7 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
         controlAGCtrsFrozenPanel.add(new JLabel("Anchor Groups AGPattern (choose from :" + AGHuePatterns.count() + "):"));
         controlAGCtrsFrozenPanel.add(hueSetBox);
         controlAGCtrsFrozenPanel.add(new JLabel("frozenSet (0.." + (FrozenSets.FROZEN_SET_COUNT - 1)
-                + (userFrozenShapes != null ? " or user" : "") + "):"));
+                + (context.getUserFrozenShapes() != null ? " or user" : "") + "):"));
         controlAGCtrsFrozenPanel.add(frozenSetBox);
 
         int choice = JOptionPane.showConfirmDialog(frame, controlAGCtrsFrozenPanel,
@@ -369,8 +369,25 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
         if (chosen instanceof Integer) {
             return new RunParams((String) hueSetBox.getSelectedItem(), (Integer) chosen, null);
         } // end IF
-        return new RunParams((String) hueSetBox.getSelectedItem(), USER_FROZEN, userFrozenShapes);
+        return new RunParams((String) hueSetBox.getSelectedItem(), USER_FROZEN, context.getUserFrozenShapes());
     }
+
+    /**
+     * Interim species-dialog seam: turns the run parameters into the
+     * completed dialog {@link BroadCategorySpec} for the selected species.
+     * QuadraticVariety's dialog exists; other species fail loudly until
+     * their dialogs (and the analyzer inputs they need) land.
+     */
+    private BroadCategorySpec dialogSpecFor(VariationGoal goal, RunParams params) {
+        if (goal == VariationGoal.FROZEN_SHAPES_QUADRATIC_VARIETY) {
+            return params.frozenShapes() != null
+                    ? FrozenShapesCookQuadraticVariety.dialogSpec(params.agHuePattern(), params.frozenShapes())
+                    : FrozenShapesCookQuadraticVariety.dialogSpec(params.agHuePattern(), params.frozenSet());
+        } // end IF
+        throw new UnsupportedOperationException(
+                "species " + goal.getExternalId() + " has no species dialog yet — "
+                        + "its dialog (and analysis inputs) is pending");
+    } // end method dialogSpecFor
 
     /** The frozenSet combo's user-set entry label. */
     private static String userSetLabel(int shapeCount) {
@@ -380,7 +397,7 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
     // ---------- internals ----------
 
     private void showError(String message) {
-        JOptionPane.showMessageDialog(frame, message, "SmartPic: " + smartPic.name(),
+        JOptionPane.showMessageDialog(frame, message, "SmartPic: " + context.smartPic().name(),
                 JOptionPane.ERROR_MESSAGE);
     }
 
@@ -397,13 +414,6 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
         return base + "--var" + variationNum;
     }
 
-    private String stripJsonExtension(String fileName) {
-        if (fileName != null && fileName.endsWith(".json")) {
-            return fileName.substring(0, fileName.length() - 5);
-        }
-        return fileName;
-    }
-
     // ---------- accessors ----------
 
     /**
@@ -412,20 +422,38 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
      * ({@code UserSelectFrozenController} calls this on commit).
      */
     public void setUserFrozenShapes(Set<Integer> shapeIds) {
-        this.userFrozenShapes = shapeIds == null ? null : Set.copyOf(shapeIds);
-        frame.setStatus(userFrozenShapes != null
-                ? "User frozen set: " + userFrozenShapes.size() + " shapes selected"
+        context.setUserFrozenShapes(shapeIds);
+        frame.setStatus(context.getUserFrozenShapes() != null
+                ? "User frozen set: " + context.getUserFrozenShapes().size() + " shapes selected"
                 : "User frozen set cleared");
     } // end method setUserFrozenShapes
 
     /** The user-selected frozen set for this SmartPic, or null. */
     public Set<Integer> getUserFrozenShapes() {
-        return userFrozenShapes;
+        return context.getUserFrozenShapes();
     } // end method getUserFrozenShapes
+
+    /**
+     * Sets the selected species for the next run — the species chooser's
+     * target. Defaults to the one species with a working dialog today.
+     */
+    public void setVariationGoal(VariationGoal variationGoalId) {
+        this.variationGoalId = variationGoalId;
+    } // end method setVariationGoal
+
+    /** The selected species for the next run. */
+    public VariationGoal getVariationGoal() {
+        return variationGoalId;
+    } // end method getVariationGoal
+
+    /** The session's reified composition — the materializer's supplier. */
+    public SmartPicContext getContext() {
+        return context;
+    } // end method getContext
 
     /** The SmartPic this usage session operates on. */
     public SmartPic getSmartPic() {
-        return smartPic;
+        return context.smartPic();
     }
 
     public SmartPicTopUIFrame getFrame() {
