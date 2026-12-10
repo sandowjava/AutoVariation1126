@@ -27,8 +27,10 @@ public class SmartPicTopUIFrame extends JFrame {
     public interface Actions {
         /** User chose "Save new AGHuePattern..." (VariationGoals menu). */
         void saveAGHuePattern();
-        /** User chose "QuadVariety (legacy)" — the legacy 12-variations run. */
+        /** User chose "QuadVariety (legacy)" — the Quadratic 12-variations run. */
         void createVariations();
+        /** User chose "QuadVariety (closeSatur)" — the nearest-saturation 12-variations run. */
+        void createCloseSaturVariations();
         /** User chose "Select Frozen drawObjs" (Aux-info Controls menu). */
         void showUserSelectFrozenFrame();
         /** User chose "Template drawObj list" (Aux-info Controls menu). */
@@ -59,6 +61,10 @@ public class SmartPicTopUIFrame extends JFrame {
         JMenuItem quadVarietyItem = new JMenuItem("QuadVariety (legacy)");
         quadVarietyItem.addActionListener(e -> actions.createVariations());
         variationGoalsMenu.add(quadVarietyItem);
+
+        JMenuItem quadVarietyCloseSaturItem = new JMenuItem("QuadVariety (closeSatur)");
+        quadVarietyCloseSaturItem.addActionListener(e -> actions.createCloseSaturVariations());
+        variationGoalsMenu.add(quadVarietyCloseSaturItem);
 
         // Design direction: the user will choose from the available
         // VariationGoal species via a species-chooser window (not yet built).

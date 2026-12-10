@@ -29,6 +29,11 @@ public final class CookSpeciesRegistry {
                 "FrozenShapes — TuneUp",
                 "FrozenShapes",
                 new FrozenShapesCookTuneUp()));
+        catalog.register(new VariationGoalCatalog.Entry(
+                VariationGoal.FROZEN_SHAPES_CLOSE_SATUR,
+                "FrozenShapes — Close-Saturation Variety",
+                "FrozenShapes",
+                new FrozenShapesCookCloseSatur()));
         return catalog;
     } // end method standard
 

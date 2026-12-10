@@ -301,4 +301,52 @@ public class MonotriBook {
         return page.getOstDotsByValueRange(valueCtr, valueRangePlusMinus);
     } // end method getOstDotsByValueRange
 
+
+    /**
+     * Gets the single OstDot on the given hue's page that best matches a
+     * saturation target, choosing only among the dots that already satisfy a
+     * value (luminance) target — a two-step pick:
+     *
+     * Step 1 builds the candidate collection exactly as
+     * {@link #getOstDotsByValueRange} does: fill orders 1-66 (gray-scale
+     * column excluded) whose RGB luminance is within
+     * {@code valTarget ± valueRange}, in ascending fill order.
+     *
+     * Step 2 returns the candidate whose
+     * {@link ColorPtOstDot#getAbsColorSaturation()} is closest to
+     * {@code saturTarget}. Ties resolve to the first candidate in fill order,
+     * keeping the pick deterministic like the legacy index-0 pick.
+     *
+     * @param hueNum The hue as a HueNumGUI instance (user-facing 1-36)
+     * @param saturTarget The target absolute color saturation (0.0-1.0)
+     * @param valTarget The target RGB luminance (0.0-1.0)
+     * @param valueRange The half-range tolerance around valTarget
+     * @return The candidate nearest in absolute saturation to saturTarget
+     * @throws IllegalStateException if the value-range candidate set is empty
+     */
+    public ColorPtOstDot getOstDotByValueSaturTargets(HueNumGUI hueNum, double saturTarget,
+                                                    double valTarget, double valueRange) {
+        List<ColorPtOstDot> candidates = getOstDotsByValueRange(hueNum, valTarget, valueRange);
+        if (candidates.isEmpty()) {
+            throw new IllegalStateException(
+                    "getOstDotByValueSaturTargets: empty candidate set for hue "
+                            + hueNum.getUserFacingHueNum() + ", valTarget " + valTarget
+                            + " ± " + valueRange + ", saturTarget " + saturTarget);
+        } // end IF
+
+        ColorPtOstDot best = candidates.get(0);
+        double bestDist = Math.abs(best.getAbsColorSaturation() - saturTarget);
+        for (int i = 1; i < candidates.size(); i++) {
+            ColorPtOstDot candidate = candidates.get(i);
+            double dist = Math.abs(candidate.getAbsColorSaturation() - saturTarget);
+            if (dist < bestDist) {
+                best = candidate;
+                bestDist = dist;
+            } // end IF
+        } // end FOR
+        return best;
+    } // end method getOstDotByValueSaturTargets
+
+
+
 } // end class MonotriBook

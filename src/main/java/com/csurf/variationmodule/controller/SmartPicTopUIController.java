@@ -16,6 +16,7 @@ import com.csurf.variationmodule.model.TemplateVariationsResult;
 import com.csurf.variationmodule.varyengine.controller.PalettesThe12Variations;
 import com.csurf.variationmodule.varyengine.controller.VariationPaletteExtractor;
 import com.csurf.variationmodule.varyengine.cooks.CookInputsMaterializer;
+import com.csurf.variationmodule.varyengine.cooks.FrozenShapesCookCloseSatur;
 import com.csurf.variationmodule.varyengine.cooks.FrozenShapesCookQuadraticVariety;
 import com.csurf.variationmodule.varyengine.model.AGHuePatterns;
 import com.csurf.variationmodule.varyengine.model.BroadCategorySpec;
@@ -154,6 +155,21 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
 
     @Override
     public void createVariations() {
+        createVariationsFor(VariationGoal.FROZEN_SHAPES_QUADRATIC_VARIETY);
+    } // end method createVariations
+
+    @Override
+    public void createCloseSaturVariations() {
+        createVariationsFor(VariationGoal.FROZEN_SHAPES_CLOSE_SATUR);
+    } // end method createCloseSaturVariations
+
+    /**
+     * One menu entry's run: pins the species so consecutive menu runs are
+     * deterministic (the {@code variationGoalId} field also serves the
+     * future species chooser's setVariationGoal→run flow).
+     */
+    private void createVariationsFor(VariationGoal goal) {
+        this.variationGoalId = goal;
         RunParams params = chooseRunParameters();
         if (params == null) {
             return; // user cancelled
@@ -375,14 +391,24 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
     /**
      * Interim species-dialog seam: turns the run parameters into the
      * completed dialog {@link BroadCategorySpec} for the selected species.
-     * QuadraticVariety's dialog exists; other species fail loudly until
-     * their dialogs (and the analyzer inputs they need) land.
+     * QuadraticVariety and closeSatur share the same two-parameter chooser
+     * (anchorPattern name + frozen choice); closeSatur additionally binds
+     * the current Template identity as its TEMPLATE_PALETTE input. Other
+     * species fail loudly until their dialogs (and the analyzer inputs
+     * they need) land.
      */
     private BroadCategorySpec dialogSpecFor(VariationGoal goal, RunParams params) {
         if (goal == VariationGoal.FROZEN_SHAPES_QUADRATIC_VARIETY) {
             return params.frozenShapes() != null
                     ? FrozenShapesCookQuadraticVariety.dialogSpec(params.agHuePattern(), params.frozenShapes())
                     : FrozenShapesCookQuadraticVariety.dialogSpec(params.agHuePattern(), params.frozenSet());
+        } // end IF
+        if (goal == VariationGoal.FROZEN_SHAPES_CLOSE_SATUR) {
+            return params.frozenShapes() != null
+                    ? FrozenShapesCookCloseSatur.dialogSpec(params.agHuePattern(),
+                            params.frozenShapes(), context.currentTemplateIdentity())
+                    : FrozenShapesCookCloseSatur.dialogSpec(params.agHuePattern(),
+                            params.frozenSet(), context.currentTemplateIdentity());
         } // end IF
         throw new UnsupportedOperationException(
                 "species " + goal.getExternalId() + " has no species dialog yet — "

@@ -16,6 +16,8 @@ public enum StratgParam {
     FROZEN_SHAPES("frozenShapes", ParamKind.SHAPE_SET),
     /** Which Inputs member supplies the frozen drawObjs' reference colors (an {@link InputRole}). */
     FREEZE_REFERENCE("freezeReference", ParamKind.INPUTS_MEMBER),
+    /** Which Inputs member supplies each drawObj's saturation target (an {@link InputRole}). */
+    SATURATION_REFERENCE("saturationReference", ParamKind.INPUTS_MEMBER),
     VALUE_RANGE("valueRange", ParamKind.DOUBLE),
     ABSTRACT_PATTERN("abstractPattern", ParamKind.AG_ABSTRACT_PATTERN),
     /** AG1's placement: a USER-FACING hueNum, 1-36 (the AGAbstractPattern's own offsets are code-facing). */

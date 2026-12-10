@@ -36,6 +36,16 @@ public enum VariationGoal {
      */
     FROZEN_SHAPES_TUNEUP("FrozenShapesTuneUp",
             EnumSet.of(InputRole.RELATION_MATRIX),
+            EnumSet.noneOf(InputRole.class)),
+
+    /**
+     * FrozenShapesCookCloseSatur — the shared recipe cooked under
+     * Descriptor.CLOSE_SATUR (256 pick + all-rows TEMPLATE_PALETTE freeze,
+     * INDEPENDENT_FREEZE). TEMPLATE_PALETTE is a row-run Inputs member,
+     * not a cook input — no cook-input roles declared.
+     */
+    FROZEN_SHAPES_CLOSE_SATUR("FrozenShapesCloseSatur",
+            EnumSet.noneOf(InputRole.class),
             EnumSet.noneOf(InputRole.class));
 
     private final String externalId;

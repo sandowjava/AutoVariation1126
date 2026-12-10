@@ -75,6 +75,17 @@ public final class FrozenShapesCategory {
      * template leaves it open).
      */
     public List<ArtisticGoalSpec> cook(BroadCategorySpec categorySpec) {
+        return cook(categorySpec, Descriptor.QUADRATIC);
+    } // end method cook(BroadCategorySpec)
+
+
+
+    /**
+     * The species-recipe-descriptor overload: same extraction, but the
+     * {@code VALUE_RANGE} read keys on the descriptor's pick type — a
+     * closeSatur dialog spec carries the 256 spec, not 255.
+     */
+    public List<ArtisticGoalSpec> cook(BroadCategorySpec categorySpec, Descriptor descriptor) {
         if (categorySpec == null
                 || categorySpec.getCategoryType() != BroadCategoryType.FROZEN_SHAPES) {
             throw new IllegalArgumentException(
@@ -97,7 +108,7 @@ public final class FrozenShapesCategory {
                     if (stratg.isBound(StratgParam.FROZEN_SHAPES)) {
                         frozenShapes = stratg.getIntSetParam(StratgParam.FROZEN_SHAPES);
                     } // end IF
-                } else if (stratg.getStratgType() == StratgType.ASSIGN_OST_DOTS
+                } else if (stratg.getStratgType() == descriptor.pickPolicy().stratgType()
                         && stratg.isBound(StratgParam.VALUE_RANGE)) {
                     valueRange = stratg.getDoubleParam(StratgParam.VALUE_RANGE);
                 } // end IF-ELSE
@@ -117,9 +128,9 @@ public final class FrozenShapesCategory {
                             + "FROZEN_SHAPES (an explicit shape set) into its 031 StratgSpec");
         } // end IF
         return frozenShapes != null
-                ? cook(agHuePattern, frozenShapes, valueRange)
-                : cook(agHuePattern, frozenSet, valueRange);
-    } // end method cook(BroadCategorySpec)
+                ? cook(agHuePattern, frozenShapes, valueRange, descriptor)
+                : cook(agHuePattern, frozenSet, valueRange, descriptor);
+    } // end method cook(BroadCategorySpec, Descriptor)
 
 
 
@@ -143,16 +154,24 @@ public final class FrozenShapesCategory {
      * bad keys fail loudly at cook time rather than inside a run.
      */
     public List<ArtisticGoalSpec> cook(String agHuePattern, int frozenSet, double valueRange) {
+        return cook(agHuePattern, frozenSet, valueRange, Descriptor.QUADRATIC);
+    } // end method cook(String, int, double)
+
+
+
+    /** The descriptor overload of {@link #cook(String, int, double)}. */
+    public List<ArtisticGoalSpec> cook(String agHuePattern, int frozenSet, double valueRange,
+                                     Descriptor descriptor) {
         // fail-fast on table keys (specs remain self-contained — these are bound values, not defaults)
         AGHuePatterns.get(agHuePattern);
         FrozenSets.get(frozenSet);
 
         List<ArtisticGoalSpec> results = new ArrayList<>(howManyVariations);
         for (RecipeRow row : RECIPE) {
-            results.add(buildRow(row, agHuePattern, frozenSet, null, valueRange));
+            results.add(buildRow(row, agHuePattern, frozenSet, null, valueRange, descriptor));
         } // end FOR
         return results;
-    } // end method cook(String, int, double)
+    } // end method cook(String, int, double, Descriptor)
 
 
 
@@ -164,16 +183,24 @@ public final class FrozenShapesCategory {
      * IDs; {@code FreezeShapesStratg} validates them at execute time.
      */
     public List<ArtisticGoalSpec> cook(String agHuePattern, Set<Integer> frozenShapes, double valueRange) {
+        return cook(agHuePattern, frozenShapes, valueRange, Descriptor.QUADRATIC);
+    } // end method cook(String, Set, double)
+
+
+
+    /** The descriptor overload of {@link #cook(String, Set, double)}. */
+    public List<ArtisticGoalSpec> cook(String agHuePattern, Set<Integer> frozenShapes, double valueRange,
+                                     Descriptor descriptor) {
         // the named key still fails fast; set membership is a run-time concern
         AGHuePatterns.get(agHuePattern);
         Set<Integer> shapes = Set.copyOf(Objects.requireNonNull(frozenShapes, "frozenShapes"));
 
         List<ArtisticGoalSpec> results = new ArrayList<>(howManyVariations);
         for (RecipeRow row : RECIPE) {
-            results.add(buildRow(row, agHuePattern, null, shapes, valueRange));
+            results.add(buildRow(row, agHuePattern, null, shapes, valueRange, descriptor));
         } // end FOR
         return results;
-    } // end method cook(String, Set, double)
+    } // end method cook(String, Set, double, Descriptor)
 
 
 
@@ -182,7 +209,7 @@ public final class FrozenShapesCategory {
     /** Builds one recipe row; exactly one of frozenSet / frozenShapes is non-null (XOR by construction). */
     private ArtisticGoalSpec buildRow(RecipeRow row, String agHuePattern,
                                       Integer frozenSet, Set<Integer> frozenShapes,
-                                      double valueRange) {
+                                      double valueRange, Descriptor descriptor) {
         List<PartialGoalSpec> goals = new ArrayList<>();
 
         StratgSpec ag = new StratgSpec(row.agType);
@@ -200,13 +227,11 @@ public final class FrozenShapesCategory {
                         .bind(StratgParam.AGHUE_PATTERN, agHuePattern)));
 
         goals.add(new PartialGoalSpec(PartialGoalType.PG4).addStratgSpec(
-                new StratgSpec(StratgType.ASSIGN_OST_DOTS)
-                        .bind(StratgParam.CONTROL_LEVEL, 1)
-                        .bind(StratgParam.VALUE_RANGE, valueRange)));
+                descriptor.pickPolicy().colorSpec(valueRange)));
 
-        if (row.freeze) {
+        if (row.freeze || descriptor.freezeCoverage() == FreezeCoverage.ALL_ROWS) {
             StratgSpec freeze = new StratgSpec(StratgType.FREEZE_SHAPES);
-            freeze.bind(StratgParam.FREEZE_REFERENCE, InputRole.BASE);
+            freeze.bind(StratgParam.FREEZE_REFERENCE, descriptor.freezeReference());
             if (frozenShapes != null) {
                 freeze.bind(StratgParam.FROZEN_SHAPES, frozenShapes);
             } else {
@@ -217,6 +242,96 @@ public final class FrozenShapesCategory {
 
         return new ArtisticGoalSpec(goals, row.recipeRow);
     } // end method buildRow
+
+
+
+    // ---------- the species-recipe descriptor (the Alternative-A seam, analysis doc §9) ----------
+
+    /**
+     * How a row's PG4 ostDot spec is built — the pick difference between
+     * species. Each constant owns the {@link StratgType} its dialog spec
+     * carries (the {@code VALUE_RANGE} extraction keys on it) and emits the
+     * finished color-phase spec.
+     */
+    public enum OstDotPickPolicy {
+        /** 255: first candidate in fill-order scan — the legacy Quadratic pick. */
+        FIRST_IN_SCAN(StratgType.ASSIGN_OST_DOTS) {
+            @Override
+            StratgSpec colorSpec(double valueRange) {
+                return new StratgSpec(StratgType.ASSIGN_OST_DOTS)
+                        .bind(StratgParam.CONTROL_LEVEL, 1)   // inert on 255 — provenance parity
+                        .bind(StratgParam.VALUE_RANGE, valueRange);
+            } // end method colorSpec
+        },
+        /** 256: candidate nearest in absolute saturation to the Template palette's per-drawObj saturation. */
+        CLOSEST_SATURATION(StratgType.ASSIGN_OST_DOTS_VALUE_CLOSE_SATUR) {
+            @Override
+            StratgSpec colorSpec(double valueRange) {
+                return new StratgSpec(StratgType.ASSIGN_OST_DOTS_VALUE_CLOSE_SATUR)
+                        .bind(StratgParam.VALUE_RANGE, valueRange)
+                        .bind(StratgParam.SATURATION_REFERENCE, InputRole.TEMPLATE_PALETTE);
+            } // end method colorSpec
+        };
+
+        private final StratgType stratgType;
+
+        OstDotPickPolicy(StratgType stratgType) {
+            this.stratgType = stratgType;
+        } // end constructor
+
+        StratgType stratgType() {
+            return stratgType;
+        } // end method stratgType
+
+        abstract StratgSpec colorSpec(double valueRange);
+    } // end enum OstDotPickPolicy
+
+
+    /** Which rows carry the freeze goal — the table's flags, or every row (INDEPENDENT_FREEZE species). */
+    public enum FreezeCoverage {
+        TABLE_DRIVEN, ALL_ROWS
+    } // end enum FreezeCoverage
+
+
+    /**
+     * The three cycle-uniform recipe choices that vary per species sharing
+     * this recipe table: the PG4 pick policy, the role bound into
+     * {@code FREEZE_REFERENCE}, and which rows emit the freeze goal. One
+     * constant per species; adding a species = adding one constant.
+     */
+    public static final class Descriptor {
+        /** Quadratic Variety — first-in-scan pick, bootstrap-base freeze, rows 2–12 frozen. */
+        public static final Descriptor QUADRATIC =
+                new Descriptor(OstDotPickPolicy.FIRST_IN_SCAN, InputRole.BASE, FreezeCoverage.TABLE_DRIVEN);
+        /** closeSatur — nearest-saturation pick against the Template palette; every row freezes to it. */
+        public static final Descriptor CLOSE_SATUR =
+                new Descriptor(OstDotPickPolicy.CLOSEST_SATURATION, InputRole.TEMPLATE_PALETTE,
+                        FreezeCoverage.ALL_ROWS);
+
+        private final OstDotPickPolicy pickPolicy;
+        private final InputRole freezeReference;
+        private final FreezeCoverage freezeCoverage;
+
+        private Descriptor(OstDotPickPolicy pickPolicy, InputRole freezeReference,
+                           FreezeCoverage freezeCoverage) {
+            this.pickPolicy = pickPolicy;
+            this.freezeReference = freezeReference;
+            this.freezeCoverage = freezeCoverage;
+        } // end constructor
+
+        public OstDotPickPolicy pickPolicy() {
+            return pickPolicy;
+        } // end method pickPolicy
+
+        public InputRole freezeReference() {
+            return freezeReference;
+        } // end method freezeReference
+
+        public FreezeCoverage freezeCoverage() {
+            return freezeCoverage;
+        } // end method freezeCoverage
+
+    } // end class Descriptor
 
 
 

@@ -24,6 +24,7 @@ public final class StratgResolver {
         EXECUTABLES.put(StratgType.ASSIGN_ANCHOR_HUES, new AssignAnchorHuesStratg());
         EXECUTABLES.put(StratgType.ASSIGN_SYNTHETIC_AG_HUES, new SyntheticAGHuePatternAssigner());
         EXECUTABLES.put(StratgType.ASSIGN_OST_DOTS, new AssignOstDotsStratg());
+        EXECUTABLES.put(StratgType.ASSIGN_OST_DOTS_VALUE_CLOSE_SATUR, new AssignOstDotsByValueSaturStratg());
         EXECUTABLES.put(StratgType.FREEZE_SHAPES, new FreezeShapesStratg());
     } // end static init
 

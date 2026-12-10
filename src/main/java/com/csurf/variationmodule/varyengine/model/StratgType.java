@@ -38,6 +38,16 @@ public enum StratgType {
             EnumSet.of(StratgParam.CONTROL_LEVEL, StratgParam.VALUE_RANGE),
             EnumSet.noneOf(StratgParam.class)),
 
+    // 256 = the closeSatur pick: the same valueTarget ± valueRange candidate
+    // window as 255, but selects the candidate nearest in absolute saturation
+    // to the SATURATION_REFERENCE member (an Inputs role — TEMPLATE_PALETTE
+    // for closeSatur). CONTROL_LEVEL is deliberately dropped: on 255 it is
+    // bound-but-inert. The name reserves the ASSIGN_OST_DOTS_VALUE_* family
+    // for future saturation-flavor stratgs (LOW_SATUR, LEVEL_SATUR, ...).
+    ASSIGN_OST_DOTS_VALUE_CLOSE_SATUR(256, "256", Phase.COLOR,
+            EnumSet.of(StratgParam.VALUE_RANGE, StratgParam.SATURATION_REFERENCE),
+            EnumSet.noneOf(StratgParam.class)),
+
     // 031 accepts two alternate ways to name the frozen shapes — a FrozenSets
     // table key (frozenSet) or an explicit shape-ID set (frozenShapes). Both
     // optional: "exactly one bound" is enforced by FreezeShapesStratg.execute
