@@ -3538,7 +3538,9 @@ public class TemplateWorkFrame extends JFrame
                 JOptionPane.ERROR_MESSAGE);
             ex.printStackTrace();
         }
-    }
+    } // end method openAnchorPatternFrameInstance1
+
+
 
     /**
      * Returns the PaletteExplicit instance for this TemplateWorkFrame.

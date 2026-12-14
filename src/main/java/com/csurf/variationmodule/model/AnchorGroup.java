@@ -9,7 +9,8 @@ import com.csurf.ostwald.domainmonotri.model.HueNumGUI;
 import com.csurf.templatecore.model.DrawObj;
 
 /**
- * AnchorGroup represents a group of DrawObjs that have been (or will be)
+ * AnchorGroup represents a group of DrawObjs that will be recolored according to
+ * hues derived from the hue of an "anchor hue". Currently implemented so DrawObj is
  * recolored to a single target hue.
  *
  * Purpose:

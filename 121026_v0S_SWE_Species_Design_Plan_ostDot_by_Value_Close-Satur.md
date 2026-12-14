@@ -223,6 +223,49 @@ New `CloseSaturCycleTest` (mirroring `TuneUpCycleTest`):
 Regression: existing Quadratic tests must pass unchanged — the descriptor seam
 emits bit-identical rows for `{FIRST_IN_SCAN, BASE, TABLE_DRIVEN}`.
 
+## 5. Post-implementation notes — recipe for the next species
+
+Implemented as planned; commit `dff2cea` (COMMIT_MESSAGE_0S, 121026) is the
+final v0S commit — 148/148 tests green. The closeSatur work exercised every
+seam a new species touches; the full checklist is:
+
+1. **Executable layer (if the species needs a new stratg)** — add the
+   `StratgParam`(s) with the right `ParamKind`, the `StratgType` constant
+   (id = externalId, Phase, required/optional params), the `Stratg`
+   executable class, and its `StratgResolver` registration.
+2. **Recipe seam** — a new `FrozenShapesCategory.Descriptor` constant
+   `{pickPolicy, freezeReference, freezeCoverage}`; add a new
+   `OstDotPickPolicy`/`FreezeCoverage` enum value only when the species
+   introduces a genuinely new dimension value.
+3. **Species cook** — cycle kind (`BOOTSTRAP_THEN_FREEZE` /
+   `INDEPENDENT_FREEZE`), `requiredInputs`/`producedColorings` (Roles, not
+   keys), and the interim `dialogSpec` factories for the frozen choice.
+4. **Registration** — a `VariationGoal` constant (declare only true
+   cook-input Roles) + a `CookSpeciesRegistry` entry.
+5. **UI seam** — a `dialogSpecFor` branch in `SmartPicTopUIController` and,
+   per menu item, `createVariationsFor(goal)` which pins the species before
+   running (each item must be deterministic).
+6. **Cycle test** — mirror `CloseSaturCycleTest`/`TuneUpCycleTest`: real
+   Template + SmartPic, `runCleanCycle`, structural + behavioral asserts.
+
+Gotchas discovered during implementation:
+
+- **255's `CONTROL_LEVEL` is required-but-inert** (the engine's run-state
+  read was removed); do not copy it into new stratgs — 256 declares only
+  genuinely-consulted params.
+- **`VALUE_RANGE` extraction keys on `descriptor.pickPolicy().stratgType()`**
+  — a new pick policy that needs the range binds it in `colorSpec`, no
+  recipe change needed.
+- **Row-1 freeze is the bootstrap flag** — RECIPE row 1 `freeze=false`
+  encodes Quadratic's bootstrap semantics; a species freezing row 1 does it
+  via `FreezeCoverage.ALL_ROWS`, never by editing the shared table.
+- **`TEMPLATE_PALETTE` is a row-run Inputs member, not a cook input** — the
+  species' `VariationGoal` declares no cook-input Roles; the boundary loads
+  the named Template fresh per row via `inputIdentities`.
+- **`RunParams` is currently two parameters** (anchorPattern + frozen
+  choice) — a species needing more chooser input must extend it and
+  `chooseRunParameters`.
+
 ## 4. Open mechanical details (non-design)
 
 - `freezeCoverage` expressed as enum (`TABLE_DRIVEN`/`ALL_ROWS`) vs predicate —
