@@ -101,6 +101,19 @@ public class HueNumGUI {
 
 
 
+    /**
+     * Signed circular offset from this hue to {@code target}, in (-18, 18] hue steps.
+     * Positive = the target lies that many steps CW (the direction positive shifts travel in
+     * circularAddOrSubtract). The antipodal hue returns +18.
+     * Inverse of circularAddOrSubtract:
+     *   this.circularAddOrSubtract(this.circularDifferenceTo(target)) == target
+     */
+    public int circularDifferenceTo(HueNumGUI target) {
+        int raw = Math.floorMod(target.getInternalCodeHueNum() - internalCodeHueNum, 36);
+        return raw <= 18 ? raw : raw - 36;
+    } // end method circularDifferenceTo
+
+
 
     // toString
     public String toString() {

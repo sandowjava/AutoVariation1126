@@ -185,6 +185,16 @@ public class VariationRunState implements RunState {
      * missing (shape, channel) pair.
      */
     public VariationResult materialize(ArtisticGoalSpec someArtGoalSpec) {
+        return materialize(someArtGoalSpec, null);
+    } // end method materialize
+
+    /**
+     * {@link #materialize(ArtisticGoalSpec)} plus the Phase-5 retention
+     * member: the anchorPattern the row's anchor-assign stratg recorded
+     * on the context (null = none in effect).
+     */
+    public VariationResult materialize(ArtisticGoalSpec someArtGoalSpec,
+                                       AGHuePattern agHuePatternInEffect) {
         Objects.requireNonNull(someArtGoalSpec, "someArtGoalSpec");
         Map<Integer, ColorPtOstDot> effective = new LinkedHashMap<>();
         Map<Integer, Integer> decidedAG = new LinkedHashMap<>();
@@ -203,7 +213,7 @@ public class VariationRunState implements RunState {
             ostDot(shape).ifPresent(v -> decidedDot.put(shape, v));
         } // end FOR
         return new VariationResult(effective, decidedAG, decidedHue, decidedDot,
-                whichFrozen(), someArtGoalSpec);
+                whichFrozen(), someArtGoalSpec, agHuePatternInEffect);
     } // end method materialize
 
     private ReferenceColoring requireBase(int shape) {

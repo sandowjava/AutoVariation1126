@@ -21,7 +21,13 @@ public enum StratgParam {
     VALUE_RANGE("valueRange", ParamKind.DOUBLE),
     ABSTRACT_PATTERN("abstractPattern", ParamKind.AG_ABSTRACT_PATTERN),
     /** AG1's placement: a USER-FACING hueNum, 1-36 (the AGAbstractPattern's own offsets are code-facing). */
-    FIRST_ANCHOR_HUE("firstAnchorHue", ParamKind.INT);
+    FIRST_ANCHOR_HUE("firstAnchorHue", ParamKind.INT),
+    /** The cycle-shared placed anchorPattern: an {@link AnchorHueSet}, bound by value. */
+    ANCHOR_HUE_SET("anchorHueSet", ParamKind.ANCHOR_HUE_SET),
+    /** The per-row spread geometry: exactly four {@link Spread}s (AG1..AG4), bound by value. */
+    SPREAD_SET("spreadSet", ParamKind.SPREAD_SET),
+    /** Row tag (1..12) for a synthetic AGHuePattern's {@code -syntNN} name; debugging aid. */
+    ROW_TAG("rowTag", ParamKind.INT);
 
     private final String externalName;
     private final ParamKind kind;

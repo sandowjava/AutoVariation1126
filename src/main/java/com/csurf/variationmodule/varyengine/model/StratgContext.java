@@ -1,5 +1,7 @@
 package com.csurf.variationmodule.varyengine.model;
 
+import java.util.Optional;
+
 
 /**
  * The run-time context for {@link Stratg#execute} (Context-A, §7.2):
@@ -30,5 +32,24 @@ public interface StratgContext {
      * runner throw {@link IllegalStateException} here.
      */
     NestedRunner nested();
+
+    /**
+     * The Phase-5 artifact slot: the row's anchor-assign stratg (555 / 594 /
+     * 595) records the {@link AGHuePattern} it operated on so the engine can
+     * retain it on the {@link VariationResult} — the
+     * "{@code (AGHuePattern, RelationMatrix)} pair" continuation use case.
+     * A second record means the row bound two anchor-assign stratgs — a
+     * recipe bug; implementations throw.
+     *
+     * <p>Scope: records on a nested inner context die with the inner call —
+     * only the row-level context's record reaches the result.
+     */
+    void recordAgHuePattern(AGHuePattern pattern);
+
+    /**
+     * The recorded anchorPattern, or empty when no anchor-assign stratg ran
+     * on this context — the distinct "no anchorPattern in effect" answer.
+     */
+    Optional<AGHuePattern> producedAgHuePattern();
 
 } // end interface StratgContext

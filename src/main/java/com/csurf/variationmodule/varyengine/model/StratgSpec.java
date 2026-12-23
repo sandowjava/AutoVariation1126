@@ -12,9 +12,12 @@ import java.util.*;
  * Java type mismatches the param's {@link ParamKind}, fails fast.
  *
  * v1 param values: Numbers (Integer for INT/TABLE_KEY, Double for DOUBLE),
- * Strings (NAMED_KEY — a canonical name into a named catalog), and
- * immutable {@code Set<Integer>}s (SHAPE_SET — a set of 1-based shape IDs), and
- * immutable {@link AGAbstractPattern}s (AG_ABSTRACT_PATTERN — bound by value).
+ * Strings (NAMED_KEY — a canonical name into a named catalog),
+ * immutable {@code Set<Integer>}s (SHAPE_SET — a set of 1-based shape IDs),
+ * immutable {@link AGAbstractPattern}s (AG_ABSTRACT_PATTERN — bound by value),
+ * {@link InputRole} constants (INPUTS_MEMBER),
+ * immutable {@link AnchorHueSet}s (ANCHOR_HUE_SET), and
+ * immutable {@code List<Spread>}s (SPREAD_SET — exactly four, AG1..AG4).
  * All bound values are immutable — see {@link #copyForCooking()}.
  */
 public class StratgSpec {
@@ -143,6 +146,58 @@ public class StratgSpec {
     public AGAbstractPattern getAbstractPatternParam(StratgParam param) {
         return (AGAbstractPattern) requireBound(param);
     } // end method getAbstractPatternParam
+
+    /**
+     * Binds an {@link AnchorHueSet} param (ANCHOR_HUE_SET kind) by value; the class is
+     * immutable, so the bound-value immutability contract holds. Returns this for chaining.
+     */
+    public StratgSpec bind(StratgParam param, AnchorHueSet value) {
+        checkDeclared(param);
+        if (param.getKind() != ParamKind.ANCHOR_HUE_SET) {
+            throw new IllegalArgumentException(
+                    param.getExternalName() + " is a " + param.getKind()
+                            + " param on " + stratgType.getExternalId());
+        } // end IF
+        boundParams.put(param, Objects.requireNonNull(value, param.getExternalName()));
+        return this;
+    } // end method bind
+
+    /** Reads a bound ANCHOR_HUE_SET param. */
+    public AnchorHueSet getAnchorHueSetParam(StratgParam param) {
+        return (AnchorHueSet) requireBound(param);
+    } // end method getAnchorHueSetParam
+
+    /**
+     * Binds a {@code List<Spread>} param (SPREAD_SET kind): exactly four non-null
+     * {@link Spread}s in AG1..AG4 order — validated at bind (fail fast beats a
+     * row-run failure). Stores {@code List.copyOf} so the bound-value
+     * immutability contract holds. Returns this for chaining.
+     */
+    public StratgSpec bind(StratgParam param, List<Spread> value) {
+        checkDeclared(param);
+        if (param.getKind() != ParamKind.SPREAD_SET) {
+            throw new IllegalArgumentException(
+                    param.getExternalName() + " is a " + param.getKind()
+                            + " param on " + stratgType.getExternalId());
+        } // end IF
+        Objects.requireNonNull(value, param.getExternalName());
+        if (value.size() != 4) {
+            throw new IllegalArgumentException(
+                    param.getExternalName() + " must have exactly 4 spreads (AG1..AG4); got "
+                            + value.size());
+        } // end IF
+        for (int i = 0; i < value.size(); i++) {
+            Objects.requireNonNull(value.get(i), param.getExternalName() + "[" + i + "]");
+        } // end FOR
+        boundParams.put(param, List.copyOf(value));
+        return this;
+    } // end method bind
+
+    /** Reads a bound SPREAD_SET param — the stored list is already unmodifiable. */
+    @SuppressWarnings("unchecked")
+    public List<Spread> getSpreadsParam(StratgParam param) {
+        return (List<Spread>) requireBound(param);
+    } // end method getSpreadsParam
 
     /**
      * Binds an {@link InputRole} param (INPUTS_MEMBER kind) — e.g.

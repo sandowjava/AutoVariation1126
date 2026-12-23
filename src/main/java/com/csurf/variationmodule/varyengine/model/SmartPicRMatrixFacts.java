@@ -59,6 +59,11 @@ public final class SmartPicRMatrixFacts implements RMatrixFacts {
     } // end method valueTarget
 
     @Override
+    public double spreadLocation(int shape) {
+        return shapePrefsFor(shape).spreadLocation();
+    } // end method spreadLocation
+
+    @Override
     public String shapeName(int shape) {
         return drawObjFor(shape).name();
     } // end method shapeName

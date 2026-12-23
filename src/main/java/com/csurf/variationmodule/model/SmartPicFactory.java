@@ -126,7 +126,8 @@ public final class SmartPicFactory {
             }
             smartDrawObjs.add(new SmartDrawObj(i + 1, templateName,
                     drawObj.getUniqueId(),
-                    new ShapeColorPrefs(row.valueTarget, row.defaultAG, row.agPrefs)));
+                    new ShapeColorPrefs(row.valueTarget, row.defaultAG, row.agPrefs,
+                            row.spreadLocationOrNaN())));
         }
         return new SmartPic(name, smartDrawObjs);
     }
@@ -177,7 +178,8 @@ public final class SmartPicFactory {
             }
             smartDrawObjs.add(new SmartDrawObj(shapeNum, templateName,
                     drawObj.getUniqueId(),
-                    new ShapeColorPrefs(row.valueTarget, row.defaultAG, row.agPrefs)));
+                    new ShapeColorPrefs(row.valueTarget, row.defaultAG, row.agPrefs,
+                            row.spreadLocationOrNaN())));
         }
         return new SmartPic(name, smartDrawObjs);
     }
@@ -255,6 +257,12 @@ public final class SmartPicFactory {
                 throw new SmartPicFactoryException("AGprefs file " + file + " row " + i
                         + " must have exactly " + ShapeColorPrefs.NUM_AGS + " agPrefs weights");
             }
+            if (row.spreadLocation != null
+                    && (row.spreadLocation < -1 || row.spreadLocation > 1)) {
+                throw new SmartPicFactoryException("AGprefs file " + file + " row " + i
+                        + " has spreadLocation=" + row.spreadLocation
+                        + ", expected -1..1 (or absent)");
+            }
         }
     }
 
@@ -301,5 +309,17 @@ public final class SmartPicFactory {
         public int defaultAG;
         /** Preference weights for AG1..AG4. */
         public double[] agPrefs;
+        /**
+         * Authored normalized position ({@code [-1, 1]}) of the shape's hue inside
+         * its AG's Spread; absent/{@code null} = not yet authored (the AG-APattern
+         * UI finalization step has not run). Boxed so Jackson can distinguish
+         * absent from authored 0.0.
+         */
+        public Double spreadLocation;
+
+        /** {@link #spreadLocation} with {@code NaN} standing for an absent value. */
+        public double spreadLocationOrNaN() {
+            return spreadLocation != null ? spreadLocation : Double.NaN;
+        }
     }
 }

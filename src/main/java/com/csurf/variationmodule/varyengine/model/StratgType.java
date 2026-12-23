@@ -34,6 +34,15 @@ public enum StratgType {
             EnumSet.of(StratgParam.ABSTRACT_PATTERN, StratgParam.FIRST_ANCHOR_HUE),
             EnumSet.noneOf(StratgParam.class)),
 
+    // 595 = the spread-varying sibling of 594 (Approach B): a cycle-shared
+    // AnchorHueSet plus a per-row Spread list joined with RMatrixFacts
+    // .spreadLocation. SPREAD_SET optional: absent -> four Spread.ZEROs (the
+    // compat identity). ROW_TAG optional: absent -> the "-synt" name. One
+    // anchor-assign stratg per row, same as the 594/555 rule.
+    ASSIGN_ANCHORED_SPREAD_HUES(595, "595", Phase.HUE,
+            EnumSet.of(StratgParam.ANCHOR_HUE_SET),
+            EnumSet.of(StratgParam.SPREAD_SET, StratgParam.ROW_TAG)),
+
     ASSIGN_OST_DOTS(255, "255", Phase.COLOR,
             EnumSet.of(StratgParam.CONTROL_LEVEL, StratgParam.VALUE_RANGE),
             EnumSet.noneOf(StratgParam.class)),

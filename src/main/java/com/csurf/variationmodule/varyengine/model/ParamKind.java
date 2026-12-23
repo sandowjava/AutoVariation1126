@@ -22,5 +22,9 @@ public enum ParamKind {
      * Names a member of the per-cycle {@code Inputs} bag — the bound value is
      * an {@link InputRole} enum constant (D-COOK-11).
      */
-    INPUTS_MEMBER
+    INPUTS_MEMBER,
+    /** An immutable {@link AnchorHueSet}, bound by value (a cycle-shared placed anchorPattern). */
+    ANCHOR_HUE_SET,
+    /** An immutable ordered {@code List<Spread>} (AG1..AG4), bound by value — per-row spread geometry. */
+    SPREAD_SET
 } // end enum ParamKind

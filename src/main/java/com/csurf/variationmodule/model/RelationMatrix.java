@@ -148,6 +148,9 @@ public final class RelationMatrix {
             row.valueTarget = prefs.valueTarget();
             row.defaultAG = prefs.defaultAG();
             row.agPrefs = prefs.agPrefs();
+            // NaN (not authored) maps back to an absent JSON field
+            double loc = prefs.spreadLocation();
+            row.spreadLocation = Double.isNaN(loc) ? null : loc;
             doc.shapes.add(row);
         }
         return doc;

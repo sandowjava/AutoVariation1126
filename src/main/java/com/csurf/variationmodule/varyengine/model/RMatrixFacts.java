@@ -40,6 +40,18 @@ public interface RMatrixFacts {
     /** The authored value target (luminance 0..1) that 255 matches against. */
     double valueTarget(int shape);
 
+    /**
+     * The authored normalized position ({@code [-1, 1]}) of the shape's hue
+     * inside its AG's Spread — 0 = on the anchorHue. Engine contract:
+     * {@code NaN} = "no authored location" (absent from the file — the
+     * AG-APattern UI finalization step has not run), so authored 0.0 stays
+     * distinguishable from unauthored. The 0.0 default keeps pre-Spread fact
+     * tables (e.g. {@code AuthoredRMatrixFactsTable}) compatible.
+     */
+    default double spreadLocation(int shape) {
+        return 0.0;
+    } // end default method spreadLocation
+
     /** Optional provenance: a name for the shape, when the fact source knows one. */
     default String shapeName(int shape) {
         return "shape-" + shape;

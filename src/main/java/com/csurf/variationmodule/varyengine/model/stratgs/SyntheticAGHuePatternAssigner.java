@@ -21,6 +21,10 @@ import java.util.Optional;
  */
 public final class SyntheticAGHuePatternAssigner implements Stratg {
 
+    /** This stratg assigns anchor hues only — its in-effect anchorPattern has zero spreads. */
+    private static final Spread[] ZERO_SPREADS =
+            {Spread.ZERO, Spread.ZERO, Spread.ZERO, Spread.ZERO};
+
     @Override
     public StratgType type() {
         return StratgType.ASSIGN_SYNTHETIC_AG_HUES;
@@ -36,6 +40,8 @@ public final class SyntheticAGHuePatternAssigner implements Stratg {
         } // end IF
         AnchorHueSet hueSet = params.getAbstractPatternParam(StratgParam.ABSTRACT_PATTERN)
                 .rotateTo(HueNumGUI.getHueNumGUIInstance(firstAnchorHue));
+        // Phase-5 retention: the anchorPattern in effect (ephemeral, zero spreads)
+        ctx.recordAgHuePattern(AGHuePattern.synthetic(hueSet, ZERO_SPREADS));
 
         RunState state = ctx.runState();
         for (int shape : state.shapeIds()) {

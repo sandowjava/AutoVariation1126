@@ -86,7 +86,9 @@ public final class ColorChangeEngine {
             StratgResolver.resolve(stratgSpec.getStratgType()).execute(ctx, stratgSpec);
         } // end FOR
 
-        return state.materialize(someArtGoalSpec);   // palette + provenance; completeness check names shape+channel
+        // palette + provenance + the retained anchorPattern; completeness check names shape+channel
+        return state.materialize(someArtGoalSpec,
+                ctx.producedAgHuePattern().orElse(null));
     } // end method run
 
 } // end class ColorChangeEngine

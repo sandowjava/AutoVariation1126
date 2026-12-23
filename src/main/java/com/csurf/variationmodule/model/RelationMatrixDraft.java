@@ -42,6 +42,7 @@ public final class RelationMatrixDraft {
         private double valueTarget;
         private int defaultAG;
         private final double[] agPrefs;
+        private Double spreadLocation;      // null = not authored (mirrors ShapeRow)
         private final String drawObjIdText; // raw drawObjId text from file, may be null/malformed
         private UUID boundDrawObjUuid;      // null = unbound
 
@@ -51,6 +52,7 @@ public final class RelationMatrixDraft {
             this.valueTarget = row.valueTarget;
             this.defaultAG = row.defaultAG;
             this.agPrefs = row.agPrefs.clone();
+            this.spreadLocation = row.spreadLocation;
             this.drawObjIdText = row.drawObjId;
         }
 
@@ -87,6 +89,21 @@ public final class RelationMatrixDraft {
                         + ShapeColorPrefs.NUM_AGS);
             }
             agPrefs[ag - 1] = weight;
+        }
+
+        /** The authored spread location ({@code [-1, 1]}), or null if not authored. */
+        public Double spreadLocation() { return spreadLocation; }
+
+        /** @param spreadLocation {@code [-1, 1]}, or null to clear (not authored)
+         * @throws IllegalArgumentException if a non-null value is NaN or out of range */
+        public void setSpreadLocation(Double spreadLocation) {
+            if (spreadLocation != null
+                    && (spreadLocation.isNaN() || spreadLocation < -1
+                        || spreadLocation > 1)) {
+                throw new IllegalArgumentException(
+                        "spreadLocation must be null or in [-1, 1]; got " + spreadLocation);
+            }
+            this.spreadLocation = spreadLocation;
         }
 
         /** The bound Template DrawObj UUID, or null if unbound. */
@@ -332,6 +349,7 @@ public final class RelationMatrixDraft {
             out.defaultAG = row.defaultAG;
             out.agPrefs = new double[]{row.agPrefs[0], row.agPrefs[1],
                     row.agPrefs[2], row.agPrefs[3]};
+            out.spreadLocation = row.spreadLocation;
             doc.shapes.add(out);
         }
         return doc;
