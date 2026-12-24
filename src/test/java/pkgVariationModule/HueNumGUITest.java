@@ -74,4 +74,16 @@ class HueNumGUITest {
             }
         }
     }
+
+    @Test
+    void getInstance_outOfRange_throwsIllegalArgumentException() {
+        // the factory's own guard — previously these surfaced as ArrayIndexOutOfBounds
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> HueNumGUI.getHueNumGUIInstance(0));
+        Assertions.assertThrows(IllegalArgumentException.class,
+                () -> HueNumGUI.getHueNumGUIInstance(37));
+        // and the valid extremes still resolve
+        Assertions.assertEquals(1, hue(1).getUserFacingHueNum());
+        Assertions.assertEquals(36, hue(36).getUserFacingHueNum());
+    }
 }

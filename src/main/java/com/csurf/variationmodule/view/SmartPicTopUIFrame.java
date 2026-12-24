@@ -1,5 +1,7 @@
 package com.csurf.variationmodule.view;
 
+import com.csurf.templatecore.model.DrawObj;
+import com.csurf.templatecore.model.Template;
 import com.csurf.variationmodule.model.SmartPic;
 
 import javax.swing.*;
@@ -7,8 +9,10 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Top-level window for using a SmartPic: displays the SmartPic's name and
- * hosts the menus of its SmartPic usage session.
+ * Top-level window for using a SmartPic: displays the SmartPic's name, a
+ * 60x60 rendering of the session's pinned Template (the visual identity
+ * cue distinguishing concurrent usage sessions), and hosts the menus of
+ * its SmartPic usage session.
  *
  * <p>A SmartPic usage session is the bundle of one SmartPic instance + its
  * SmartPicTopUIController + this frame. Usage sessions are independent of
@@ -42,6 +46,7 @@ public class SmartPicTopUIFrame extends JFrame {
     private final JLabel smartPicNameLabel;
     private final JLabel shapeCountLabel;
     private final JLabel statusLabel;
+    private final ThumbnailPanel templateDisplayPanel;
 
     /**
      * @param actions  menu-action callbacks (the SmartPicTopUIController)
@@ -100,8 +105,17 @@ public class SmartPicTopUIFrame extends JFrame {
         content.add(shapeCountLabel);
         content.add(statusLabel);
 
+        templateDisplayPanel = new ThumbnailPanel();
+        templateDisplayPanel.setPreferredSize(new Dimension(60, 60));
+        // GridBagLayout centers the panel at its preferred 60x60 size inside
+        // the EAST region rather than stretching it vertically.
+        JPanel displayHolder = new JPanel(new GridBagLayout());
+        displayHolder.setBorder(new EmptyBorder(0, 0, 0, 12));
+        displayHolder.add(templateDisplayPanel);
+
         getContentPane().setLayout(new BorderLayout());
         getContentPane().add(content, BorderLayout.CENTER);
+        getContentPane().add(displayHolder, BorderLayout.EAST);
 
         setPreferredSize(new Dimension(420, 140));
         pack();
@@ -111,5 +125,16 @@ public class SmartPicTopUIFrame extends JFrame {
     /** Displays a status line, e.g. the variation-run result. */
     public void setStatus(String status) {
         statusLabel.setText(status);
+    }
+
+    /**
+     * Displays the given Template's drawObjs in the 60x60
+     * templateDisplayPanel — the session's visual identity cue. Passing
+     * null clears the panel.
+     */
+    public void setTemplate(Template template) {
+        templateDisplayPanel.setDrawObjs(template == null
+                ? null
+                : template.getAllDrawObjs().toArray(new DrawObj[0]));
     }
 } // end class SmartPicTopUIFrame

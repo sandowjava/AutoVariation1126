@@ -136,6 +136,7 @@ public class SmartPicTopUIController implements SmartPicTopUIFrame.Actions {
                     "a SmartPic session named '" + smartPic.name() + "' is already open");
         }
         this.frame = new SmartPicTopUIFrame(this, smartPic);
+        frame.setTemplate(context.currentTemplate());
         // Closing the frame ends the usage session — release the name.
         frame.addWindowListener(new WindowAdapter() {
             @Override

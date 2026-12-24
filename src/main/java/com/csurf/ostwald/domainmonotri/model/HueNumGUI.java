@@ -40,6 +40,12 @@ public class HueNumGUI {
      * @return
      */
     public static HueNumGUI getHueNumGUIInstance(int someUserFacingHueNum) {
+        // same guard as the ctor — the array access below bypasses it, so an
+        // out-of-range value would otherwise surface as ArrayIndexOutOfBounds
+        if (someUserFacingHueNum < 1 || someUserFacingHueNum > 36) {
+            throw new IllegalArgumentException(
+                    "User-facing hue number must be in range 1-36, got " + someUserFacingHueNum);
+        } // end IF
         return INSTANCES[someUserFacingHueNum-1]; // do the adjustment for the zero-based index INTERNALLY, not in the param passed in
     } // end method getHueNumGUIInstance
 

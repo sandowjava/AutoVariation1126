@@ -13,7 +13,8 @@ import java.util.Optional;
  * AG1's anchor hue lands on the {@code firstAnchorHue} param.
  *
  * <p>{@code firstAnchorHue} is a USER-FACING hueNum, 1-36 (decision D4); it is range-checked here
- * because neither {@code StratgSpec.bind} nor {@link HueNumGUI#getHueNumGUIInstance} does so.
+ * as well as by {@link HueNumGUI#getHueNumGUIInstance} — this check stays because its message
+ * names the offending param.
  *
  * <p>Reads the decided layer; skips shapes whose AG is still {@code UNDECIDED}, as 555 does. Writes
  * every shape that has a decided AG, including frozen ones (031 overrides at materialization).
